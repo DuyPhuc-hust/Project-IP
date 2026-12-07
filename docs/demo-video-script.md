@@ -2,6 +2,8 @@
 
 Chuẩn bị trước khi quay: `./scripts/lab.sh up` và chờ xong; mở 2 terminal (trái: tấn công, phải: `watch -n1 docker compose exec -T crowdsec cscli decisions list`) và một tab Grafana (http://127.0.0.1:3000). Nên chạy trước `./scripts/lab.sh compare` để có sẵn bảng số liệu.
 
+Cách nhanh nhất: `./scripts/demo.sh` chạy lần lượt mọi cảnh dưới đây, tự đợi hết blackhole giữa các cảnh, và nhấn Enter để sang cảnh tiếp theo trong lúc thuyết minh. Cảnh KB3 có thêm phần `connlimit` (nginx `limit_conn`, TCVN 7.2.1.2đ).
+
 | Thời gian | Nội dung | Lệnh / thao tác | Điểm cần nói |
 |---|---|---|---|
 | 0:00–0:40 | Giới thiệu lab | Sơ đồ trong README, `./scripts/lab.sh status` | 3 máy chủ (2 CrowdSec, 1 Fail2ban đối chứng), mạng lab cô lập, bouncer đã kết nối |

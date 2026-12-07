@@ -75,7 +75,7 @@ Thương mại chặn ở biên, chống DDoS băng thông, có ML và threat in
 Chỉ hợp lý cho lab. Thực tế phải đo baseline lưu lượng; trang nhiều tài nguyên, crawler, health check dễ bị chặn nhầm. Nên chạy simulation trước và dùng ban ngắn hoặc captcha.
 
 **23. Đáp ứng TCVN 11930:2017 thế nào? Có đáp ứng đầy đủ không?**
-Xem `docs/tcvn-11930-mapping.md`. Đáp ứng các yêu cầu kiểm soát truy cập, phòng chống xâm nhập, giới hạn đăng nhập sai, nhật ký... Phải trả lời thẳng là **chỉ đáp ứng một phần** một số yêu cầu (vd. phân vùng mạng cần firewall, lưu trữ log dài hạn cần SIEM).
+Xem `docs/tcvn-11930-mapping.md` (đã trích theo bản gốc). Đáp ứng tốt: phòng chống xâm nhập và cập nhật signature (6.2.1.5 / 7.2.1.5), tường lửa máy chủ (6.2.2.4b), giới hạn kết nối đồng thời (7.2.1.2đ), **chống SQLi/XSS/LFI/command injection (7.2.3.6c)**. Phải trả lời thẳng các mục **không đáp ứng**: vô hiệu hóa tài khoản khi đăng nhập sai (7.2.2.1đ, vì CrowdSec chặn IP chứ không khóa tài khoản), CSRF, phân vùng mạng đầy đủ. Thời hạn lưu log: cấp độ 2 là 01 tháng, cấp độ 3 là 03 tháng và phải tập trung.
 
 **24. Nếu LAPI chết thì sao?**
 Bouncer giữ decision đã có (nftables set có timeout) nhưng không nhận decision mới; agent không đẩy được alert. Giải pháp: LAPI HA với PostgreSQL, giám sát healthcheck.

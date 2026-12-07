@@ -103,6 +103,12 @@ case "${1:-help}" in
     title "Alert xuất ra file JSON (để SIEM/Wazuh đọc): /var/log/crowdsec-alerts/alerts.json"
     dc exec -T crowdsec sh -c 'tail -n "${0}" /var/log/crowdsec-alerts/alerts.json' "${2:-10}" \
       | sed -E 's/.*"time": "([^"]*)".*"scenario":"([^"]*)".*/\1  \2/' ;;
+  connlimit)
+    title "Giới hạn kết nối đồng thời (nginx limit_conn 30/IP) - chạy từ máy admin để CrowdSec không chặn"
+    for c in 20 80; do
+      echo "--- ${c} kết nối đồng thời, 600 request:"
+      dc exec -T admin ab -n 600 -c "$c" "http://${2:-web1}/" 2>/dev/null | grep -E 'Complete requests|Non-2xx' || echo "Non-2xx responses: 0"
+    done ;;
   compare)
     ./scripts/compare-fail2ban.sh ;;
   nft)
@@ -132,6 +138,7 @@ Cách dùng: ./scripts/lab.sh <lệnh>
   nft [web1|web2]          Xem bảng nftables do bouncer quản lý
   f2b                      Trạng thái Fail2ban trên web3 (máy đối chứng)
   notify [n]               Xem n alert gần nhất trong file JSON xuất cho SIEM
+  connlimit [web1]         Giới hạn kết nối đồng thời mỗi IP (20 so với 80 kết nối)
   compare                  Đo so sánh CrowdSec và Fail2ban, ghi docs/comparison-results.md
   evidence                 Thu thập bằng chứng vào evidence/<thời gian>/
   logs [service] [n]       Xem log container

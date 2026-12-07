@@ -60,6 +60,8 @@ Dọn dẹp: `./scripts/lab.sh down -v`.
 
 ## 3. Kịch bản demo
 
+Chạy cả chuỗi demo theo đúng thứ tự quay video: `./scripts/demo.sh` (Enter để sang cảnh tiếp theo) hoặc `AUTO=1 ./scripts/demo.sh` (tự chạy, khoảng 12 phút).
+
 Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các kịch bản nên chạy `./scripts/lab.sh reset` để gỡ chặn.
 
 | # | Kịch bản | Lệnh | Kết quả mong đợi |
@@ -68,6 +70,7 @@ Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các k�
 | 1b | Brute force SSH, **có chặn** | `simulation off`, `reset`, `attack ssh web1` | Bị chặn sau khoảng 6–8 lần sai, các lần thử sau đều timeout; auth.log ghi `Accepted: 0` |
 | 2 | Dò quét (nmap, dò tệp nhạy cảm) | `attack scan web2` | Request dò quét bị AppSec trả 403; alert AppSec (CRS) và scenario HTTP (`http-sensitive-files`, `http-wordpress-scan`...) |
 | 3 | Giới hạn tốc độ (scenario tự viết) | `attack flood web1` | Khoảng 3 giây sau thì `lab/http-flood` kích hoạt, cấm **2 phút** |
+| 3b | Giới hạn kết nối đồng thời mỗi IP (nginx `limit_conn 30`) | `connlimit` | 20 kết nối đồng thời: 0 lỗi; 80 kết nối: khoảng 500/600 request bị 503 |
 | 4 | Chia sẻ blocklist giữa các server | Sau 1b: `check attacker` | attacker bị chặn cả trên **web2** dù chỉ tấn công web1 |
 | 5 | Chia sẻ blocklist từ nguồn ngoài | `blocklist`, rồi `check attacker2` | attacker2 bị chặn trước khi tấn công |
 | 6 | Whitelist | `docker compose exec admin /opt/attack/http-flood.sh web1 10` | admin không bị chặn |
@@ -96,7 +99,8 @@ crowdsec/blocklists/shared-blocklist.txt        Blocklist chia sẻ
 victim/                          Image web1/web2 (sshd, nginx, rsyslog, bouncer)
 attacker/                        Image công cụ tấn công + script + wordlist
 monitoring/                      Prometheus + Grafana (provisioning + dashboard)
-scripts/lab.sh                   Điều khiển lab / chạy demo
+scripts/lab.sh                   Điều khiển lab / chạy từng kịch bản
+scripts/demo.sh                  Chạy cả chuỗi demo theo kịch bản video
 scripts/collect-evidence.sh      Thu thập bằng chứng
 scripts/selftest.sh              Kiểm thử tự động toàn bộ kịch bản
 scripts/compare-fail2ban.sh      Đo so sánh CrowdSec và Fail2ban

@@ -27,4 +27,11 @@ run 16-authlog-web1.txt     docker compose exec -T web1 tail -n 200 /var/log/lab
 run 17-nginx-web1.txt       docker compose exec -T web1 tail -n 200 /var/log/lab/nginx-access.log
 run 18-bouncer-log-web1.txt docker compose exec -T web1 tail -n 100 /var/log/crowdsec-firewall-bouncer.log
 run 19-crowdsec-log.txt     docker compose logs --no-color --tail 300 crowdsec
-echo "[*] Xong."
+run 20-db-retention.txt     cs cscli config show --key Config.DbConfig.Flush
+run 21-connlimit.txt        ./scripts/lab.sh connlimit web1
+run 22-appsec-web1.txt      docker compose exec -T attacker /opt/attack/web-attacks.sh web1
+run 23-no-appsec-web3.txt   docker compose exec -T attacker /opt/attack/web-attacks.sh web3
+run 24-fail2ban-web3.txt    docker compose exec -T web3 fail2ban-client status sshd
+run 25-alerts-json.txt      cs sh -c 'tail -n 20 /var/log/crowdsec-alerts/alerts.json'
+run 26-nginx-site.txt       docker compose exec -T web1 cat /etc/nginx/conf.d/lab.conf
+echo "[*] Xong. Lưu ý: bước 22 có thể làm attacker bị ban (AppSec) -> chạy ./scripts/lab.sh reset nếu cần."
