@@ -2,9 +2,10 @@
 #
 #   uplink (có Internet)      lab 10.88.0.0/24 (internal: true, CÔ LẬP)
 #   ┌──────────┐            ┌──────────────────────────────────────────────┐
-#   │ crowdsec │────────────│ .10 crowdsec (LAPI + agent)                  │
-#   │ grafana  │            │ .21 web1  (sshd + nginx + firewall bouncer)  │
-#   └──────────┘            │ .22 web2  (sshd + nginx + firewall bouncer)  │
+#   │ crowdsec │────────────│ .10 crowdsec (LAPI + agent + AppSec :7422)   │
+#   │ grafana  │            │ .21 web1  (sshd + nginx + bouncers)          │
+#   └──────────┘            │ .22 web2  (sshd + nginx + bouncers)          │
+#                           │ .23 web3  (sshd + nginx + Fail2ban, đối chứng)│
 #                           │ .66 attacker   .77 attacker2   .5 admin      │
 #                           │ .30 prometheus .31 grafana                   │
 #                           └──────────────────────────────────────────────┘
@@ -20,6 +21,8 @@ x-victim: &victim
       condition: service_healthy
   environment: &victim-env
     LAPI_URL: http://10.88.0.10:8080/
+    APPSEC_URL: http://10.88.0.10:7422
+    PROTECTION: crowdsec
     TZ: Asia/Ho_Chi_Minh
 
 x-tools: &tools
@@ -37,10 +40,12 @@ services:
     image: busybox:1.36
     command: >
       sh -c 'for d in /logs/web1 /logs/web2; do
-               touch $$d/auth.log $$d/nginx-access.log $$d/nginx-error.log; done'
+               touch $$d/auth.log $$d/nginx-access.log $$d/nginx-error.log; done;
+             chmod 777 /alerts'
     volumes:
       - web1-logs:/logs/web1
       - web2-logs:/logs/web2
+      - cs-alerts:/alerts
     network_mode: none
 
   crowdsec:
@@ -51,13 +56,19 @@ services:
       log-init:
         condition: service_completed_successfully
     environment:
-      COLLECTIONS: "crowdsecurity/linux crowdsecurity/sshd crowdsecurity/nginx crowdsecurity/base-http-scenarios crowdsecurity/http-cve"
+      COLLECTIONS: >-
+        crowdsecurity/linux crowdsecurity/sshd crowdsecurity/nginx
+        crowdsecurity/base-http-scenarios crowdsecurity/http-cve
+        crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
+        crowdsecurity/appsec-crs-inband
       # Hub whitelist mặc định bỏ qua mọi IP private (10/8, 172.16/12, 192.168/16).
       # Lab dùng IP private nên phải tắt, thay bằng whitelist riêng (lab-whitelist.yaml).
       DISABLE_PARSERS: "crowdsecurity/whitelists"
       # Đăng ký trước API key cho bouncer của web1/web2
       BOUNCER_KEY_web1: ${BOUNCER_KEY_WEB1:?run ./scripts/lab.sh up}
       BOUNCER_KEY_web2: ${BOUNCER_KEY_WEB2:?run ./scripts/lab.sh up}
+      BOUNCER_KEY_web1_nginx: ${NGINX_KEY_WEB1:?run ./scripts/lab.sh up}
+      BOUNCER_KEY_web2_nginx: ${NGINX_KEY_WEB2:?run ./scripts/lab.sh up}
       # Đặt "true" để không kết nối Central API (không nhận/gửi blocklist cộng đồng)
       DISABLE_ONLINE_API: ${DISABLE_ONLINE_API:-false}
       TZ: Asia/Ho_Chi_Minh
@@ -65,6 +76,9 @@ services:
       - cs-config:/etc/crowdsec
       - cs-data:/var/lib/crowdsec/data
       - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./crowdsec/acquis.d/appsec.yaml:/etc/crowdsec/acquis.d/appsec.yaml:ro
+      - ./crowdsec/notifications/file.yaml:/etc/crowdsec/notifications/file.yaml:ro
+      - cs-alerts:/var/log/crowdsec-alerts
       - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
       - ./crowdsec/config.yaml.local:/etc/crowdsec/config.yaml.local:ro
       - ./crowdsec/scenarios/lab-http-flood.yaml:/etc/crowdsec/scenarios/lab-http-flood.yaml:ro
@@ -89,6 +103,7 @@ services:
     environment:
       <<: *victim-env
       BOUNCER_KEY: ${BOUNCER_KEY_WEB1}
+      NGINX_BOUNCER_KEY: ${NGINX_KEY_WEB1}
     volumes:
       - web1-logs:/var/log/lab
     networks:
@@ -101,11 +116,26 @@ services:
     environment:
       <<: *victim-env
       BOUNCER_KEY: ${BOUNCER_KEY_WEB2}
+      NGINX_BOUNCER_KEY: ${NGINX_KEY_WEB2}
     volumes:
       - web2-logs:/var/log/lab
     networks:
       lab:
         ipv4_address: 10.88.0.22
+
+  # Máy đối chứng: cùng image nhưng chỉ dùng Fail2ban (không kết nối CrowdSec)
+  web3:
+    build: ./victim
+    image: crowdsec-lab/victim
+    hostname: web3
+    cap_add: [NET_ADMIN, NET_RAW]
+    restart: unless-stopped
+    environment:
+      PROTECTION: fail2ban
+      TZ: Asia/Ho_Chi_Minh
+    networks:
+      lab:
+        ipv4_address: 10.88.0.23
 
   attacker:
     <<: *tools
@@ -157,6 +187,7 @@ services:
       uplink: {}
 
 volumes:
+  cs-alerts:
   cs-config:
   cs-data:
   web1-logs:

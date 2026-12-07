@@ -7,6 +7,7 @@ Tài liệu tham khảo cho nhóm (dạng ghi chú, không phải văn bản bá
 | Thành phần | Chức năng | Trong lab |
 |---|---|---|
 | **Security Engine – Log Processor (agent)** | Đọc log (acquisition), parse, đưa sự kiện vào scenario, sinh alert | container `crowdsec` |
+| **AppSec Component (WAF)** | Nhận request từ bouncer lớp HTTP, so khớp với luật (OWASP CRS, virtual patching) *trước khi* ứng dụng xử lý; trả quyết định allow/block | container `crowdsec`, cổng 7422 |
 | **Local API (LAPI)** | REST API; lưu alert/decision vào CSDL (SQLite mặc định, có thể dùng MySQL/PostgreSQL); áp dụng `profiles.yaml` để biến alert thành decision; phục vụ bouncer | container `crowdsec`, cổng 8080 |
 | **Remediation Component (Bouncer)** | Kéo decision từ LAPI và thực thi: firewall (iptables/nftables/pf), nginx/traefik/haproxy (ban, captcha), Cloudflare... | `crowdsec-firewall-bouncer-nftables` trong web1/web2 |
 | **Central API (CAPI)** | Nhận signal từ mọi instance, chấm điểm IP, phát lại **community blocklist** | Kết nối qua mạng `uplink` |
@@ -65,4 +66,7 @@ Scenario tự viết `lab/http-flood`: capacity 100, leakspeed 100ms, tức cho 
 | Lan truyền chặn sang server thứ 2 | Ngay chu kỳ kéo kế tiếp của bouncer (≤ 2s) |
 | Admin (whitelist) flood khoảng 7000 request | Không bị chặn |
 | Tái phạm liên tiếp (log CrowdSec) | ban 15m → 30m → 45m → 60m → 75m → 90m (`duration_expr` đếm số decision trước đó) |
+| AppSec: tấn công web (8 payload: SQLi, XSS, LFI, RCE, Log4Shell, CVE-2017-9841, .env) | web1: 8/8 bị 403 ngay request đầu; web3 (không AppSec): lọt hết |
+| AppSec: dò quét HTTP (26 đường dẫn nhạy cảm) | 26/26 bị 403; alert chủ yếu là "anomaly score block" (CRS) thay vì các scenario đọc log (`http-sensitive-files`...), vì request đã bị chặn trước khi tới ứng dụng |
+| So sánh với Fail2ban | Xem `docs/comparison-results.md`: brute force SSH tương đương (CrowdSec 8, Fail2ban 8–12 lần lọt; 5–10s); CrowdSec hơn ở chia sẻ, WAF, threat intel |
 | Gỡ chặn khi tấn công chưa dừng hẳn | Tiến trình con của hydra vẫn giữ kết nối; ngay khi gỡ chặn, gói tin chờ gửi lại đi tới sshd (thêm 4 lần sai) và IP bị ban lại sau khoảng 1 phút. Bài học: gỡ chặn (unban) chỉ nên làm sau khi xác nhận nguồn tấn công đã dừng. |

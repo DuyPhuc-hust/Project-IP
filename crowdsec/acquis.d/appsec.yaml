@@ -1,0 +1,11 @@
+# CrowdSec AppSec (WAF): nginx bouncer gửi từng request tới đây để kiểm tra trước khi xử lý.
+#  - crowdsecurity/appsec-default : virtual patching (CVE) + generic rules, chặn inline
+#  - crowdsecurity/crs-inband     : OWASP Core Rule Set, chặn inline (SQLi, XSS, LFI, RCE...)
+source: appsec
+listen_addr: 0.0.0.0:7422
+path: /
+appsec_configs:
+  - crowdsecurity/appsec-default
+  - crowdsecurity/crs-inband
+labels:
+  type: appsec

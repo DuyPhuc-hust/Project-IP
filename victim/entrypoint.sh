@@ -1,27 +1,53 @@
 #!/usr/bin/env bash
+# PROTECTION=crowdsec : firewall bouncer (nftables) + nginx bouncer (Lua) chuyển request sang CrowdSec AppSec
+# PROTECTION=fail2ban : chỉ Fail2ban (jail sshd) - máy đối chứng web3
+# PROTECTION=none     : không bảo vệ
 set -euo pipefail
-
-: "${LAPI_URL:?LAPI_URL is required}"
-: "${BOUNCER_KEY:?BOUNCER_KEY is required}"
+PROTECTION=${PROTECTION:-crowdsec}
 
 mkdir -p /var/log/lab /run/sshd
 touch /var/log/lab/auth.log /var/log/lab/nginx-access.log /var/log/lab/nginx-error.log
 
-# Sinh cấu hình bouncer từ template
-CONF=/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml
-sed -e "s|__LAPI_URL__|${LAPI_URL}|" -e "s|__BOUNCER_KEY__|${BOUNCER_KEY}|" "${CONF}.tpl" > "$CONF"
-chmod 600 "$CONF"
+if [ "$PROTECTION" = crowdsec ]; then
+  : "${LAPI_URL:?LAPI_URL is required}"
+  : "${BOUNCER_KEY:?BOUNCER_KEY is required}"
+  : "${NGINX_BOUNCER_KEY:?NGINX_BOUNCER_KEY is required}"
+
+  # Firewall bouncer: sinh cấu hình từ template
+  CONF=/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml
+  sed -e "s|__LAPI_URL__|${LAPI_URL}|" -e "s|__BOUNCER_KEY__|${BOUNCER_KEY}|" "${CONF}.tpl" > "$CONF"
+  chmod 600 "$CONF"
+
+  # Nginx bouncer: hỏi LAPI theo IP + gửi từng request sang AppSec để kiểm tra nội dung (WAF)
+  NCONF=/etc/crowdsec/bouncers/crowdsec-nginx-bouncer.conf
+  sed -i -e "s|^API_URL=.*|API_URL=${LAPI_URL}|" \
+         -e "s|^API_KEY=.*|API_KEY=${NGINX_BOUNCER_KEY}|" \
+         -e "s|^APPSEC_URL=.*|APPSEC_URL=${APPSEC_URL:-}|" \
+         -e "s|^APPSEC_FAILURE_ACTION=.*|APPSEC_FAILURE_ACTION=passthrough|" "$NCONF"
+else
+  rm -f /etc/nginx/conf.d/crowdsec_nginx.conf
+fi
 
 rm -f /run/rsyslogd.pid
 rsyslogd
 /usr/sbin/sshd
 nginx
 
-echo "[entrypoint] $(hostname): sshd, nginx started; starting firewall bouncer -> ${LAPI_URL}"
-
-# Bouncer chạy foreground; nếu LAPI chưa sẵn sàng hoặc bouncer lỗi thì thử lại
-while true; do
-  crowdsec-firewall-bouncer -c "$CONF" || true
-  echo "[entrypoint] bouncer exited, restarting in 3s" >&2
-  sleep 3
-done
+case "$PROTECTION" in
+  crowdsec)
+    echo "[entrypoint] $(hostname): CrowdSec mode (firewall + nginx/AppSec bouncer) -> ${LAPI_URL}"
+    # Firewall bouncer chạy foreground; lỗi hoặc LAPI chưa sẵn sàng thì thử lại
+    while true; do
+      crowdsec-firewall-bouncer -c "$CONF" || true
+      echo "[entrypoint] bouncer exited, restarting in 3s" >&2
+      sleep 3
+    done ;;
+  fail2ban)
+    echo "[entrypoint] $(hostname): Fail2ban mode"
+    mkdir -p /run/fail2ban
+    rm -f /run/fail2ban/fail2ban.sock
+    exec fail2ban-server -xf start ;;
+  *)
+    echo "[entrypoint] $(hostname): no protection"
+    exec sleep infinity ;;
+esac

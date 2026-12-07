@@ -1,0 +1,84 @@
+# Ôn vấn đáp: câu hỏi hay gặp và ý chính để trả lời
+
+Gợi ý ý chính để nhóm tự ôn, nên tự diễn đạt lại bằng lời của mình. Mỗi câu ghi kèm file/lệnh để mở ra minh họa khi được hỏi.
+
+## A. Nguyên lý
+
+**1. CrowdSec hoạt động thế nào, tóm tắt trong 30 giây?**
+Đọc log, parse thành sự kiện, đưa vào scenario (leaky bucket); xô tràn thì sinh alert; LAPI dùng profile để biến alert thành decision; bouncer kéo decision về và chặn. Tách *phát hiện* (agent) khỏi *thực thi* (bouncer), giao tiếp qua API.
+
+**2. Leaky bucket là gì? Vì sao không đếm đơn giản "5 lần trong 1 phút"?**
+Mỗi IP có một xô, mỗi sự kiện đổ thêm 1, xô rò dần theo `leakspeed`, tràn khi vượt `capacity`. Cách này cho phép người dùng hợp lệ thỉnh thoảng gõ sai mà không bị chặn, nhưng chặn được tấn công dồn dập. So với cửa sổ cố định thì không bị lách bằng cách tấn công ở ranh giới cửa sổ. *Minh họa: `crowdsec/scenarios/lab-http-flood.yaml` (capacity 100, leakspeed 100ms, tức burst 100 rồi duy trì 10 req/s).*
+
+**3. `blackhole` là gì?**
+Sau khi xô của một IP tràn, bỏ qua IP đó trong khoảng thời gian này để không sinh alert trùng lặp. Lab gặp thực tế: chạy flood ngay sau scan thì không sinh alert mới vì đang trong blackhole 1 phút.
+
+**4. Alert và decision khác nhau thế nào?**
+Alert là "đã phát hiện hành vi X từ IP Y" (kết quả của scenario). Decision là "làm gì với Y, trong bao lâu" (ban 15m, captcha...), do profile quyết định. Một alert có thể không có decision (vd. `http-technology-probing`, hoặc simulation mode).
+
+**5. Các stage parser s00/s01/s02 làm gì?**
+s00-raw tách khung log (syslog: timestamp, program); s01-parse là parser theo ứng dụng (sshd, nginx: trích IP, user, status); s02-enrich làm giàu thông tin (GeoIP, dateparse) và **whitelist**.
+
+**6. Bouncer chặn ở tầng nào?**
+Lab dùng hai loại: firewall bouncer chặn ở **tầng mạng (L3)**, thêm IP vào nftables set, hook `input`, gói tin bị drop (`./scripts/lab.sh nft web1`). Nginx bouncer chặn ở **tầng ứng dụng (L7)**, trả 403 và gửi request sang AppSec để soi nội dung.
+
+**7. AppSec khác phần còn lại của CrowdSec thế nào?**
+Phần còn lại phân tích log *sau khi* request đã xử lý xong (có độ trễ). AppSec là WAF: nginx bouncer gửi *từng request* sang CrowdSec để kiểm tra *trước khi* xử lý, và chặn ngay request đầu tiên (inline). Lab nạp 219 luật (OWASP CRS + virtual patching). *Minh họa: `attack web web1` cho ra 8/8 bị chặn 403, `attack web web3` lọt hết.*
+
+**8. Community blocklist / CAPI hoạt động thế nào? Có lo ngại gì không?**
+Mỗi instance gửi signal (IP, scenario, thời điểm) lên Central API; CrowdSec tổng hợp, chấm điểm và phát lại danh sách IP độc hại. Lo ngại về quyền riêng tư (IP bị gửi ra ngoài), dương tính giả, phụ thuộc nhà cung cấp; có thể tắt bằng `DISABLE_ONLINE_API`.
+
+## B. Câu hỏi về lab / code
+
+**9. Vì sao lại tắt `crowdsecurity/whitelists`?**
+Parser này bỏ qua mọi IP private (10/8, 172.16/12, 192.168/16). Lab dùng 10.88.0.0/24 nên giữ nguyên thì không phát hiện được gì. Thay bằng `lab/whitelist` chỉ chứa máy admin và hạ tầng. Thực tế: tấn công từ *bên trong* mạng nội bộ cũng sẽ bị bỏ qua nếu giữ mặc định, và đó là một rủi ro.
+
+**10. CrowdSec đọc log của web1/web2 bằng cách nào?**
+rsyslog/nginx trên web1 ghi log ra docker volume `web1-logs`, volume này được mount read-only vào container crowdsec (`/var/log/web1`). Cấu hình ở `crowdsec/acquis.yaml`.
+
+**11. Service `log-init` để làm gì?**
+CrowdSec chỉ theo dõi file đã tồn tại lúc khởi động. Lần dựng mới đầu tiên, file chưa có nên CrowdSec không đọc, và brute force đã **thành công**. `log-init` tạo sẵn file trước. Đây là ví dụ cho hạn chế "phụ thuộc vào log".
+
+**12. Bouncer xác thực với LAPI thế nào?**
+Bằng API key. Key được sinh ngẫu nhiên vào `.env` (không commit) và đăng ký trước qua biến `BOUNCER_KEY_<tên>` của container crowdsec. Kiểm tra: `cscli bouncers list`.
+
+**13. Vì sao chặn ở web1 mà web2 cũng chặn?**
+Cả hai bouncer đều kéo decision từ *cùng một* LAPI. Decision gắn với IP chứ không gắn với máy, nên mọi bouncer đều áp dụng. Fail2ban (web3) không làm được điều này.
+
+**14. Profile làm gì trong lab?**
+`crowdsec/profiles.yaml`: rate-limit thì ban 2 phút (ngắn, tránh chặn nhầm lâu); còn lại ban 15 phút và tăng dần khi tái phạm (`duration_expr` dựa trên số decision trước đó: 15m, 30m, 45m...); mọi alert đều xuất ra file JSON để SIEM đọc.
+
+**15. Simulation mode dùng để làm gì?**
+Phát hiện nhưng không chặn. Dùng để thử ngưỡng trên hệ thống thật trước khi bật chặn. Lab dùng nó để tạo trạng thái "chưa bảo vệ" (KB1a: tìm ra mật khẩu ở lần thử #45).
+
+**16. Vì sao kẻ tấn công vẫn thử được khoảng 8 lần trước khi bị chặn?**
+`ssh-bf` cần khoảng hơn 5 lần sai để tràn xô; cộng thêm độ trễ ghi log, đọc log và chu kỳ kéo decision của bouncer (2s); 4 luồng song song nên trong thời gian đó vẫn có thêm vài lần thử.
+
+**17. Vì sao không dùng hydra mà tự viết script brute force?**
+Hydra chạy nhiều luồng với ssh đôi khi bỏ sót lần thử (đo được: 79 lần thử nhưng không trúng mật khẩu ở vị trí 45), làm demo không ổn định. Script sshpass đảm bảo mỗi mật khẩu được thử đúng một lần. Hydra vẫn dùng được với `TOOL=hydra`.
+
+**18. Lab đã cô lập như thế nào?**
+Mạng `lab` là Docker network `internal: true`, không có đường ra Internet; attacker chỉ nằm trong mạng này. Chỉ crowdsec (cần Hub/CAPI) và grafana (cần publish cổng) có thêm mạng `uplink`. Grafana chỉ publish lên 127.0.0.1.
+
+## C. So sánh và hạn chế
+
+**19. So với Fail2ban thì CrowdSec hơn ở đâu? Có số liệu không?**
+Xem `docs/comparison-results.md` (đo thực tế). Với brute force SSH đơn lẻ thì hai bên tương đương. CrowdSec hơn ở: chia sẻ giữa các máy, WAF inline, scenario HTTP có sẵn, threat intel cộng đồng. Fail2ban nhẹ hơn và đơn giản hơn.
+
+**20. So với giải pháp thương mại (Cloudflare, F5, NGFW)?**
+Thương mại chặn ở biên, chống DDoS băng thông, có ML và threat intel riêng, nhưng đắt và dữ liệu đi qua bên thứ ba. CrowdSec miễn phí, tự host, nhưng chặn tại máy chủ nên không chống được DDoS lớn.
+
+**21. Hạn chế lớn nhất là gì?**
+(1) Phát hiện dựa trên log nên có độ trễ (AppSec khắc phục một phần cho HTTP); (2) không có log thì không phát hiện; (3) chặn theo IP nên kẻ tấn công đổi IP được, NAT thì dễ chặn nhầm; (4) SYN scan thuần không để lại log. Xem `docs/limitations.md`.
+
+**22. Rate limit 10 req/s có hợp lý không?**
+Chỉ hợp lý cho lab. Thực tế phải đo baseline lưu lượng; trang nhiều tài nguyên, crawler, health check dễ bị chặn nhầm. Nên chạy simulation trước và dùng ban ngắn hoặc captcha.
+
+**23. Đáp ứng TCVN 11930:2017 thế nào? Có đáp ứng đầy đủ không?**
+Xem `docs/tcvn-11930-mapping.md`. Đáp ứng các yêu cầu kiểm soát truy cập, phòng chống xâm nhập, giới hạn đăng nhập sai, nhật ký... Phải trả lời thẳng là **chỉ đáp ứng một phần** một số yêu cầu (vd. phân vùng mạng cần firewall, lưu trữ log dài hạn cần SIEM).
+
+**24. Nếu LAPI chết thì sao?**
+Bouncer giữ decision đã có (nftables set có timeout) nhưng không nhận decision mới; agent không đẩy được alert. Giải pháp: LAPI HA với PostgreSQL, giám sát healthcheck.
+
+**25. Muốn triển khai thật cho công ty thì cần thay đổi gì so với lab?**
+Bật lại whitelist mặc định (hoặc chỉnh cho mạng nội bộ); bật TLS cho LAPI; dùng PostgreSQL; đăng ký Console; chỉnh ngưỡng theo baseline; tắt đăng nhập SSH bằng mật khẩu; tích hợp SIEM và gửi thông báo; giữ `update_frequency` mặc định (10s) hoặc dùng stream mode.

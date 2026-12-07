@@ -17,4 +17,4 @@ for p in "${paths[@]}"; do
 done
 
 echo "[*] $(date +%T) 3) nmap NSE http-enum"
-nmap -Pn -p 80 --script http-enum --host-timeout 60s "$TARGET" | tail -n 5
+nmap -Pn -p 80 --script http-enum --host-timeout 20s "$TARGET" | tail -n 5

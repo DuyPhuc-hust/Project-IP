@@ -1,0 +1,13 @@
+# Fail2ban cho máy đối chứng web3. Ngưỡng chọn tương đương CrowdSec ssh-bf để so sánh công bằng.
+[DEFAULT]
+banaction = nftables-allports
+bantime  = 15m
+findtime = 10m
+maxretry = 5
+# Lab dùng IP private nên không bỏ qua dải nội bộ; chỉ bỏ qua máy admin
+ignoreip = 127.0.0.1/8 10.88.0.5
+
+[sshd]
+enabled  = true
+backend  = polling
+logpath  = /var/log/lab/auth.log

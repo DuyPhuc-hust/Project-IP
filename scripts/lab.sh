@@ -9,16 +9,12 @@ cscli()  { docker compose exec -T crowdsec cscli "$@"; }
 title()  { printf '\n\033[1;36m== %s ==\033[0m\n' "$*"; }
 
 ensure_env() {
-  if [ ! -f .env ]; then
-    echo "[*] Tạo .env với API key ngẫu nhiên cho bouncer"
-    {
-      echo "BOUNCER_KEY_WEB1=$(openssl rand -hex 24)"
-      echo "BOUNCER_KEY_WEB2=$(openssl rand -hex 24)"
-      echo "GRAFANA_PASSWORD=$(openssl rand -hex 8)"
-      grep -E '^(CROWDSEC|PROMETHEUS|GRAFANA)_VERSION=' .env.example || true
-    } > .env
-    chmod 600 .env
-  fi
+  touch .env; chmod 600 .env
+  # Bổ sung key ngẫu nhiên còn thiếu (an toàn khi chạy lại với .env cũ)
+  for k in BOUNCER_KEY_WEB1 BOUNCER_KEY_WEB2 NGINX_KEY_WEB1 NGINX_KEY_WEB2; do
+    grep -q "^$k=" .env || echo "$k=$(openssl rand -hex 24)" >> .env
+  done
+  grep -q '^GRAFANA_PASSWORD=' .env || echo "GRAFANA_PASSWORD=$(openssl rand -hex 8)" >> .env
 }
 
 wait_healthy() {
@@ -54,7 +50,7 @@ case "${1:-help}" in
     title "Collections"; cscli collections list
     ;;
   attack)
-    kind=${2:?ssh|scan|flood}; target=${3:-web1}
+    kind=${2:?ssh|scan|flood|web}; target=${3:-web1}
     case "$kind" in
       ssh)
         dc exec -T "$target" sh -c 'wc -l < /var/log/lab/auth.log > /tmp/auth.mark'
@@ -65,7 +61,8 @@ case "${1:-help}" in
           echo "Đăng nhập thành công (Accepted)  : $(grep -c "Accepted" /tmp/seg)"' ;;
       scan)  dc exec -T attacker /opt/attack/recon-scan.sh "$target" ;;
       flood) dc exec -T attacker /opt/attack/http-flood.sh "$target" "${4:-30}" ;;
-      *) echo "attack ssh|scan|flood [web1|web2]"; exit 1 ;;
+      web)   dc exec -T attacker /opt/attack/web-attacks.sh "$target" ;;
+      *) echo "attack ssh|scan|flood|web [web1|web2|web3]"; exit 1 ;;
     esac ;;
   check)
     shift
@@ -78,11 +75,13 @@ case "${1:-help}" in
   metrics)   cscli metrics ;;
   unban)
     ip=${2:-$ATTACKER_IP}
-    dc exec -T attacker pkill -KILL -x hydra 2>/dev/null || true
+    dc exec -T attacker sh -c 'pkill -KILL -x hydra; pkill -KILL -x xargs; pkill -KILL -x sshpass; pkill -KILL -x ssh; true'
     cscli decisions delete --ip "$ip"
     echo "[*] Chờ bouncer đồng bộ"; sleep 3 ;;
   reset)
     dc exec -T attacker pkill -KILL -x hydra 2>/dev/null || true
+    dc exec -T attacker sh -c 'pkill -KILL -x xargs; pkill -KILL -x sshpass; pkill -KILL -x ssh; true'
+    dc exec -T web3 fail2ban-client unban --all >/dev/null 2>&1 || true
     for ip in $ATTACKER_IP 10.88.0.77; do cscli decisions delete --ip "$ip" || true; done
     sleep 6 ;;
   simulation)
@@ -98,6 +97,14 @@ case "${1:-help}" in
       --duration 24h --reason "shared-blocklist" --type ban
     sleep 6
     cscli decisions list --origin cscli-import ;;
+  f2b)
+    dc exec -T web3 fail2ban-client status sshd ;;
+  notify)
+    title "Alert xuất ra file JSON (để SIEM/Wazuh đọc): /var/log/crowdsec-alerts/alerts.json"
+    dc exec -T crowdsec sh -c 'tail -n "${0}" /var/log/crowdsec-alerts/alerts.json' "${2:-10}" \
+      | sed -E 's/.*"time": "([^"]*)".*"scenario":"([^"]*)".*/\1  \2/' ;;
+  compare)
+    ./scripts/compare-fail2ban.sh ;;
   nft)
     dc exec -T "${2:-web1}" nft list table ip crowdsec ;;
   evidence)
@@ -114,14 +121,18 @@ Cách dùng: ./scripts/lab.sh <lệnh>
   attack ssh   [web1|web2] Brute force SSH từ attacker
   attack scan  [web1|web2] Dò quét nmap + dò tệp nhạy cảm
   attack flood [web1|web2] HTTP flood (kiểm tra giới hạn tốc độ)
+  attack web   [web1|web3] SQLi/XSS/LFI/RCE/Log4Shell (AppSec chặn inline trên web1/web2)
   check [host...]          Kiểm tra attacker/attacker2/admin có truy cập web1/web2 không
   decisions | alerts       Danh sách quyết định chặn / cảnh báo
   alert <id>               Chi tiết một cảnh báo
   metrics                  cscli metrics
-  unban [ip] | reset       Gỡ chặn attacker (hoặc ip chỉ định) / gỡ chặn cả 2 attacker
+  unban [ip] | reset       Gỡ chặn attacker (hoặc ip chỉ định) / gỡ chặn tất cả (cả Fail2ban)
   simulation on|off        Bật/tắt chế độ mô phỏng (phát hiện nhưng không chặn)
   blocklist                Nhập blocklist chia sẻ
   nft [web1|web2]          Xem bảng nftables do bouncer quản lý
+  f2b                      Trạng thái Fail2ban trên web3 (máy đối chứng)
+  notify [n]               Xem n alert gần nhất trong file JSON xuất cho SIEM
+  compare                  Đo so sánh CrowdSec và Fail2ban, ghi docs/comparison-results.md
   evidence                 Thu thập bằng chứng vào evidence/<thời gian>/
   logs [service] [n]       Xem log container
 EOF

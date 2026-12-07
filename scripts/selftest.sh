@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kiểm thử tự động toàn bộ kịch bản. Dùng sau khi ./scripts/lab.sh up.
-# Thời gian chạy khoảng 4 phút (có chờ blackhole giữa các kịch bản).
+# Thời gian chạy khoảng 8 phút (có chờ blackhole giữa các kịch bản).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 LAB=./scripts/lab.sh
@@ -49,8 +49,8 @@ step "2. Dò quét"
 echo "    (chờ 65s hết blackhole)"; sleep 65
 $LAB attack scan web2 >/dev/null 2>&1
 sleep 5
-n=$(cs cscli alerts list -o raw --since 5m | grep -cE 'http-(sensitive-files|probing|admin-interface-probing|bad-user-agent|backdoors)')
-[ "$n" -ge 1 ] && ok "phát hiện dò quét ($n alert HTTP)" || ko "2: không phát hiện dò quét"
+n=$(cs cscli alerts list -o raw --since 5m | grep -cE 'http-|appsec|anomaly score|CVE')
+[ "$n" -ge 1 ] && ok "phát hiện dò quét ($n alert HTTP/AppSec)" || ko "2: không phát hiện dò quét"
 $LAB reset >/dev/null 2>&1
 
 step "5. Blocklist chia sẻ"
@@ -61,6 +61,26 @@ step "6. Whitelist"
 docker compose exec -T admin /opt/attack/http-flood.sh web1 6 >/dev/null 2>&1
 sleep 4
 access admin web1 && ok "admin không bị chặn sau khi flood" || ko "admin bị chặn"
+
+step "7. AppSec (WAF inline)"
+$LAB reset >/dev/null 2>&1
+echo "    (chờ 65s hết blackhole)"; sleep 65
+n=$(docker compose exec -T attacker /opt/attack/web-attacks.sh web1 | grep -c 'HTTP 403')
+[ "$n" -ge 7 ] && ok "web1 chặn $n/8 payload ngay request đầu" || ko "7: AppSec chỉ chặn $n/8"
+docker compose exec -T admin curl -s -o /dev/null -w '%{http_code}' http://web1/ | grep -q 200 && ok "request hợp lệ vẫn qua" || ko "7: request hợp lệ bị chặn"
+
+step "8. Fail2ban đối chứng (web3)"
+sleep 15   # đợi agent đẩy hết alert AppSec của bước 7 lên LAPI rồi mới gỡ chặn
+$LAB reset >/dev/null 2>&1
+docker compose exec -T attacker /opt/attack/ssh-bruteforce.sh web3 admin 25 >/dev/null 2>&1
+docker compose exec -T web3 fail2ban-client status sshd | grep -q '10.88.0.66' && ok "Fail2ban chặn brute force trên web3" || ko "8: Fail2ban không chặn"
+access attacker web1 && ok "Fail2ban không chia sẻ: attacker vẫn vào được web1" || ko "8: web1 bị ảnh hưởng"
+n=$(docker compose exec -T attacker /opt/attack/web-attacks.sh web3 | grep -c 'HTTP 403')
+[ "$n" -eq 0 ] && ok "web3 không có WAF: 0/8 payload bị chặn" || echo "    (web3 chặn $n payload)"
+
+step "9. Xuất alert cho SIEM"
+n=$(cs sh -c 'wc -l < /var/log/crowdsec-alerts/alerts.json' 2>/dev/null || echo 0)
+[ "${n:-0}" -ge 1 ] && ok "alerts.json có $n dòng JSON" || ko "9: không có alert trong file JSON"
 
 $LAB reset >/dev/null 2>&1
 printf '\nKết quả: %d PASS, %d FAIL\n' "$pass" "$fail"

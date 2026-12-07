@@ -1,4 +1,4 @@
-# Máy chủ nạn nhân: OpenSSH + Nginx + CrowdSec firewall bouncer (nftables)
+# Máy chủ nạn nhân: OpenSSH + Nginx + CrowdSec bouncer (nftables, nginx/AppSec) hoặc Fail2ban
 FROM debian:bookworm-slim
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -19,11 +19,19 @@ RUN apt-get update \
 RUN useradd -m -s /bin/bash admin   && echo 'admin:qwerty@123' | chpasswd \
  && useradd -m -s /bin/bash student && echo 'student:N3xtGen-Lab#2026' | chpasswd
 
+# Lớp bổ sung (tách riêng để không phải tải lại lớp trên):
+#  - crowdsec-nginx-bouncer: bouncer lớp HTTP (Lua) + chuyển tiếp request sang CrowdSec AppSec (WAF)
+#  - fail2ban: dùng cho máy web3 để so sánh với giải pháp truyền thống
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends lua-cjson crowdsec-nginx-bouncer fail2ban python3-systemd- \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY sshd-lab.conf      /etc/ssh/sshd_config.d/lab.conf
 COPY rsyslog-lab.conf   /etc/rsyslog.d/10-lab.conf
 COPY nginx-site.conf    /etc/nginx/conf.d/lab.conf
 COPY html/              /var/www/html/
 COPY bouncer.yaml.tpl   /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml.tpl
+COPY fail2ban-jail.local /etc/fail2ban/jail.local
 COPY entrypoint.sh      /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

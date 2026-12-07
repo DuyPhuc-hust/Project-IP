@@ -1,0 +1,18 @@
+# Ghi mỗi alert thành 1 dòng JSON (ndjson). Dùng để tích hợp SIEM:
+# Wazuh agent / Filebeat / Promtail đọc file này (xem docs/integration.md).
+type: file
+name: file_default
+log_level: info
+
+format: |
+  {{range . -}}
+   { "time": "{{.StopAt}}", "program": "crowdsec", "alert": {{. | toJson }} }
+  {{ end -}}
+
+log_path: "/var/log/crowdsec-alerts/alerts.json"
+rotate:
+  enabled: true
+  max_size: 50
+  max_files: 5
+  max_age: 90
+  compress: true
