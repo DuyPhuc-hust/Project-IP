@@ -1,0 +1,201 @@
+$ docker compose exec -T web1 tail -n 200 /var/log/lab/auth.log
+2026-12-08T01:26:28.436175+07:00 web1 sshd[211]: Failed password for admin from 10.88.0.66 port 36998 ssh2
+2026-12-08T01:26:28.436334+07:00 web1 sshd[209]: Failed password for admin from 10.88.0.66 port 36978 ssh2
+2026-12-08T01:26:29.163189+07:00 web1 sshd[209]: Connection closed by authenticating user admin 10.88.0.66 port 36978 [preauth]
+2026-12-08T01:26:29.165208+07:00 web1 sshd[208]: Connection closed by authenticating user admin 10.88.0.66 port 36994 [preauth]
+2026-12-08T01:26:29.165238+07:00 web1 sshd[210]: Connection closed by authenticating user admin 10.88.0.66 port 36986 [preauth]
+2026-12-08T01:26:29.166559+07:00 web1 sshd[211]: Connection closed by authenticating user admin 10.88.0.66 port 36998 [preauth]
+2026-12-08T01:26:29.326441+07:00 web1 sshd[217]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:26:29.328753+07:00 web1 sshd[216]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:26:29.329880+07:00 web1 sshd[218]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:26:29.331864+07:00 web1 sshd[219]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:26:30.906893+07:00 web1 sshd[217]: Failed password for admin from 10.88.0.66 port 37002 ssh2
+2026-12-08T01:26:30.909204+07:00 web1 sshd[216]: Failed password for admin from 10.88.0.66 port 37012 ssh2
+2026-12-08T01:26:30.909211+07:00 web1 sshd[218]: Failed password for admin from 10.88.0.66 port 37024 ssh2
+2026-12-08T01:26:30.910194+07:00 web1 sshd[219]: Failed password for admin from 10.88.0.66 port 37026 ssh2
+2026-12-08T01:26:59.396713+07:00 web1 sshd[218]: Connection closed by authenticating user admin 10.88.0.66 port 37024 [preauth]
+2026-12-08T01:26:59.398203+07:00 web1 sshd[216]: Connection closed by authenticating user admin 10.88.0.66 port 37012 [preauth]
+2026-12-08T01:26:59.402140+07:00 web1 sshd[219]: Connection closed by authenticating user admin 10.88.0.66 port 37026 [preauth]
+2026-12-08T01:26:59.402148+07:00 web1 sshd[217]: Connection closed by authenticating user admin 10.88.0.66 port 37002 [preauth]
+2026-12-08T01:28:47.816741+07:00 web1 sshd[240]: error: kex_exchange_identification: Connection closed by remote host
+2026-12-08T01:28:47.816778+07:00 web1 sshd[240]: Connection closed by 10.88.0.5 port 52908
+2026-12-08T01:29:11.023737+07:00 web1 sshd[241]: error: kex_exchange_identification: Connection closed by remote host
+2026-12-08T01:29:11.023815+07:00 web1 sshd[241]: Connection closed by 10.88.0.66 port 53150
+2026-12-08T01:31:43.591503+07:00 web1 sshd[251]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:43.592848+07:00 web1 sshd[249]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:43.593335+07:00 web1 sshd[252]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:43.593419+07:00 web1 sshd[250]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:45.614462+07:00 web1 sshd[251]: Failed password for admin from 10.88.0.66 port 38994 ssh2
+2026-12-08T01:31:45.614645+07:00 web1 sshd[249]: Failed password for admin from 10.88.0.66 port 38988 ssh2
+2026-12-08T01:31:45.615417+07:00 web1 sshd[252]: Failed password for admin from 10.88.0.66 port 38990 ssh2
+2026-12-08T01:31:45.615604+07:00 web1 sshd[250]: Failed password for admin from 10.88.0.66 port 38992 ssh2
+2026-12-08T01:31:46.159038+07:00 web1 sshd[251]: Connection closed by authenticating user admin 10.88.0.66 port 38994 [preauth]
+2026-12-08T01:31:46.166381+07:00 web1 sshd[249]: Connection closed by authenticating user admin 10.88.0.66 port 38988 [preauth]
+2026-12-08T01:31:46.167153+07:00 web1 sshd[250]: Connection closed by authenticating user admin 10.88.0.66 port 38992 [preauth]
+2026-12-08T01:31:46.167547+07:00 web1 sshd[252]: Connection closed by authenticating user admin 10.88.0.66 port 38990 [preauth]
+2026-12-08T01:31:46.320185+07:00 web1 sshd[260]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:46.320765+07:00 web1 sshd[259]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:46.327022+07:00 web1 sshd[257]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:46.330970+07:00 web1 sshd[258]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:48.089064+07:00 web1 sshd[260]: Failed password for admin from 10.88.0.66 port 46672 ssh2
+2026-12-08T01:31:48.089619+07:00 web1 sshd[259]: Failed password for admin from 10.88.0.66 port 46664 ssh2
+2026-12-08T01:31:48.091894+07:00 web1 sshd[257]: Failed password for admin from 10.88.0.66 port 46660 ssh2
+2026-12-08T01:31:48.096513+07:00 web1 sshd[258]: Failed password for admin from 10.88.0.66 port 46656 ssh2
+2026-12-08T01:31:48.887119+07:00 web1 sshd[260]: Connection closed by authenticating user admin 10.88.0.66 port 46672 [preauth]
+2026-12-08T01:31:48.888005+07:00 web1 sshd[259]: Connection closed by authenticating user admin 10.88.0.66 port 46664 [preauth]
+2026-12-08T01:31:48.891976+07:00 web1 sshd[257]: Connection closed by authenticating user admin 10.88.0.66 port 46660 [preauth]
+2026-12-08T01:31:48.893098+07:00 web1 sshd[258]: Connection closed by authenticating user admin 10.88.0.66 port 46656 [preauth]
+2026-12-08T01:31:49.059674+07:00 web1 sshd[267]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:49.060147+07:00 web1 sshd[266]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:49.064329+07:00 web1 sshd[265]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:49.069944+07:00 web1 sshd[268]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:51.237142+07:00 web1 sshd[267]: Failed password for admin from 10.88.0.66 port 46702 ssh2
+2026-12-08T01:31:51.237143+07:00 web1 sshd[266]: Failed password for admin from 10.88.0.66 port 46682 ssh2
+2026-12-08T01:31:51.240578+07:00 web1 sshd[265]: Failed password for admin from 10.88.0.66 port 46694 ssh2
+2026-12-08T01:31:51.245322+07:00 web1 sshd[268]: Failed password for admin from 10.88.0.66 port 46708 ssh2
+2026-12-08T01:31:51.620224+07:00 web1 sshd[266]: Connection closed by authenticating user admin 10.88.0.66 port 46682 [preauth]
+2026-12-08T01:31:51.623293+07:00 web1 sshd[265]: Connection closed by authenticating user admin 10.88.0.66 port 46694 [preauth]
+2026-12-08T01:31:51.625118+07:00 web1 sshd[268]: Connection closed by authenticating user admin 10.88.0.66 port 46708 [preauth]
+2026-12-08T01:31:51.625257+07:00 web1 sshd[267]: Connection closed by authenticating user admin 10.88.0.66 port 46702 [preauth]
+2026-12-08T01:31:51.780601+07:00 web1 sshd[274]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:51.785895+07:00 web1 sshd[275]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:51.786749+07:00 web1 sshd[276]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:51.787623+07:00 web1 sshd[273]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:53.567689+07:00 web1 sshd[274]: Failed password for admin from 10.88.0.66 port 46726 ssh2
+2026-12-08T01:31:53.570858+07:00 web1 sshd[273]: Failed password for admin from 10.88.0.66 port 46710 ssh2
+2026-12-08T01:31:53.570881+07:00 web1 sshd[275]: Failed password for admin from 10.88.0.66 port 46732 ssh2
+2026-12-08T01:31:53.571392+07:00 web1 sshd[276]: Failed password for admin from 10.88.0.66 port 46744 ssh2
+2026-12-08T01:31:54.367379+07:00 web1 sshd[273]: Connection closed by authenticating user admin 10.88.0.66 port 46710 [preauth]
+2026-12-08T01:31:54.367529+07:00 web1 sshd[274]: Connection closed by authenticating user admin 10.88.0.66 port 46726 [preauth]
+2026-12-08T01:31:54.367638+07:00 web1 sshd[275]: Connection closed by authenticating user admin 10.88.0.66 port 46732 [preauth]
+2026-12-08T01:31:54.367889+07:00 web1 sshd[276]: Connection closed by authenticating user admin 10.88.0.66 port 46744 [preauth]
+2026-12-08T01:31:54.524927+07:00 web1 sshd[283]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:54.526074+07:00 web1 sshd[281]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:54.526769+07:00 web1 sshd[284]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:54.530394+07:00 web1 sshd[282]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:56.392060+07:00 web1 sshd[281]: Failed password for admin from 10.88.0.66 port 40642 ssh2
+2026-12-08T01:31:56.392155+07:00 web1 sshd[283]: Failed password for admin from 10.88.0.66 port 40656 ssh2
+2026-12-08T01:31:56.392271+07:00 web1 sshd[284]: Failed password for admin from 10.88.0.66 port 40666 ssh2
+2026-12-08T01:31:56.395532+07:00 web1 sshd[282]: Failed password for admin from 10.88.0.66 port 40646 ssh2
+2026-12-08T01:31:57.082643+07:00 web1 sshd[284]: Connection closed by authenticating user admin 10.88.0.66 port 40666 [preauth]
+2026-12-08T01:31:57.084977+07:00 web1 sshd[283]: Connection closed by authenticating user admin 10.88.0.66 port 40656 [preauth]
+2026-12-08T01:31:57.085515+07:00 web1 sshd[282]: Connection closed by authenticating user admin 10.88.0.66 port 40646 [preauth]
+2026-12-08T01:31:57.089906+07:00 web1 sshd[281]: Connection closed by authenticating user admin 10.88.0.66 port 40642 [preauth]
+2026-12-08T01:31:57.254520+07:00 web1 sshd[292]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:57.255754+07:00 web1 sshd[289]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:57.270456+07:00 web1 sshd[291]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:57.272615+07:00 web1 sshd[290]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:58.862839+07:00 web1 sshd[292]: Failed password for admin from 10.88.0.66 port 40708 ssh2
+2026-12-08T01:31:58.864104+07:00 web1 sshd[289]: Failed password for admin from 10.88.0.66 port 40674 ssh2
+2026-12-08T01:31:58.880096+07:00 web1 sshd[291]: Failed password for admin from 10.88.0.66 port 40698 ssh2
+2026-12-08T01:31:58.880229+07:00 web1 sshd[290]: Failed password for admin from 10.88.0.66 port 40688 ssh2
+2026-12-08T01:31:59.818290+07:00 web1 sshd[291]: Connection closed by authenticating user admin 10.88.0.66 port 40698 [preauth]
+2026-12-08T01:31:59.825333+07:00 web1 sshd[290]: Connection closed by authenticating user admin 10.88.0.66 port 40688 [preauth]
+2026-12-08T01:31:59.825722+07:00 web1 sshd[292]: Connection closed by authenticating user admin 10.88.0.66 port 40708 [preauth]
+2026-12-08T01:31:59.827390+07:00 web1 sshd[289]: Connection closed by authenticating user admin 10.88.0.66 port 40674 [preauth]
+2026-12-08T01:31:59.986012+07:00 web1 sshd[298]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:59.989029+07:00 web1 sshd[300]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:59.991263+07:00 web1 sshd[297]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:31:59.991302+07:00 web1 sshd[299]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:01.535770+07:00 web1 sshd[298]: Failed password for admin from 10.88.0.66 port 40740 ssh2
+2026-12-08T01:32:01.537695+07:00 web1 sshd[300]: Failed password for admin from 10.88.0.66 port 40770 ssh2
+2026-12-08T01:32:01.540871+07:00 web1 sshd[297]: Failed password for admin from 10.88.0.66 port 40724 ssh2
+2026-12-08T01:32:01.540969+07:00 web1 sshd[299]: Failed password for admin from 10.88.0.66 port 40756 ssh2
+2026-12-08T01:32:02.546100+07:00 web1 sshd[298]: Connection closed by authenticating user admin 10.88.0.66 port 40740 [preauth]
+2026-12-08T01:32:02.546758+07:00 web1 sshd[300]: Connection closed by authenticating user admin 10.88.0.66 port 40770 [preauth]
+2026-12-08T01:32:02.546958+07:00 web1 sshd[297]: Connection closed by authenticating user admin 10.88.0.66 port 40724 [preauth]
+2026-12-08T01:32:02.547018+07:00 web1 sshd[299]: Connection closed by authenticating user admin 10.88.0.66 port 40756 [preauth]
+2026-12-08T01:32:02.724301+07:00 web1 sshd[306]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:02.729659+07:00 web1 sshd[307]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:02.730163+07:00 web1 sshd[308]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:02.735268+07:00 web1 sshd[305]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:05.355615+07:00 web1 sshd[306]: Failed password for admin from 10.88.0.66 port 40796 ssh2
+2026-12-08T01:32:05.357830+07:00 web1 sshd[307]: Failed password for admin from 10.88.0.66 port 40782 ssh2
+2026-12-08T01:32:05.358134+07:00 web1 sshd[308]: Failed password for admin from 10.88.0.66 port 40802 ssh2
+2026-12-08T01:32:05.363645+07:00 web1 sshd[305]: Failed password for admin from 10.88.0.66 port 40780 ssh2
+2026-12-08T01:32:06.870865+07:00 web1 sshd[315]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:06.871863+07:00 web1 sshd[314]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:06.875616+07:00 web1 sshd[316]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:06.875959+07:00 web1 sshd[313]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:07.857311+07:00 web1 sshd[307]: Connection closed by authenticating user admin 10.88.0.66 port 40782 [preauth]
+2026-12-08T01:32:07.859534+07:00 web1 sshd[306]: Connection closed by authenticating user admin 10.88.0.66 port 40796 [preauth]
+2026-12-08T01:32:07.862976+07:00 web1 sshd[308]: Connection closed by authenticating user admin 10.88.0.66 port 40802 [preauth]
+2026-12-08T01:32:07.868258+07:00 web1 sshd[305]: Connection closed by authenticating user admin 10.88.0.66 port 40780 [preauth]
+2026-12-08T01:32:08.717200+07:00 web1 sshd[314]: Failed password for admin from 10.88.0.66 port 51610 ssh2
+2026-12-08T01:32:08.717847+07:00 web1 sshd[315]: Failed password for admin from 10.88.0.66 port 51598 ssh2
+2026-12-08T01:32:08.719891+07:00 web1 sshd[313]: Failed password for admin from 10.88.0.66 port 51590 ssh2
+2026-12-08T01:32:08.720539+07:00 web1 sshd[316]: Failed password for admin from 10.88.0.66 port 51624 ssh2
+2026-12-08T01:32:09.438359+07:00 web1 sshd[313]: Connection closed by authenticating user admin 10.88.0.66 port 51590 [preauth]
+2026-12-08T01:32:09.438381+07:00 web1 sshd[314]: Connection closed by authenticating user admin 10.88.0.66 port 51610 [preauth]
+2026-12-08T01:32:09.438534+07:00 web1 sshd[315]: Connection closed by authenticating user admin 10.88.0.66 port 51598 [preauth]
+2026-12-08T01:32:09.440944+07:00 web1 sshd[316]: Connection closed by authenticating user admin 10.88.0.66 port 51624 [preauth]
+2026-12-08T01:32:09.609844+07:00 web1 sshd[322]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:09.612798+07:00 web1 sshd[321]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:09.613443+07:00 web1 sshd[324]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:09.614308+07:00 web1 sshd[323]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:11.200367+07:00 web1 sshd[322]: Failed password for admin from 10.88.0.66 port 51640 ssh2
+2026-12-08T01:32:11.201704+07:00 web1 sshd[321]: Failed password for admin from 10.88.0.66 port 51630 ssh2
+2026-12-08T01:32:11.202826+07:00 web1 sshd[324]: Failed password for admin from 10.88.0.66 port 51656 ssh2
+2026-12-08T01:32:11.203499+07:00 web1 sshd[323]: Failed password for admin from 10.88.0.66 port 51660 ssh2
+2026-12-08T01:32:12.173084+07:00 web1 sshd[321]: Connection closed by authenticating user admin 10.88.0.66 port 51630 [preauth]
+2026-12-08T01:32:12.175674+07:00 web1 sshd[324]: Connection closed by authenticating user admin 10.88.0.66 port 51656 [preauth]
+2026-12-08T01:32:12.175716+07:00 web1 sshd[323]: Connection closed by authenticating user admin 10.88.0.66 port 51660 [preauth]
+2026-12-08T01:32:12.175727+07:00 web1 sshd[322]: Connection closed by authenticating user admin 10.88.0.66 port 51640 [preauth]
+2026-12-08T01:32:12.332386+07:00 web1 sshd[330]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:12.332478+07:00 web1 sshd[329]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:12.333682+07:00 web1 sshd[331]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:12.335855+07:00 web1 sshd[332]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:14.337914+07:00 web1 sshd[332]: Failed password for admin from 10.88.0.66 port 51708 ssh2
+2026-12-08T01:32:14.337987+07:00 web1 sshd[330]: Failed password for admin from 10.88.0.66 port 51674 ssh2
+2026-12-08T01:32:14.338768+07:00 web1 sshd[329]: Failed password for admin from 10.88.0.66 port 51678 ssh2
+2026-12-08T01:32:14.338918+07:00 web1 sshd[331]: Failed password for admin from 10.88.0.66 port 51694 ssh2
+2026-12-08T01:32:14.892526+07:00 web1 sshd[329]: Connection closed by authenticating user admin 10.88.0.66 port 51678 [preauth]
+2026-12-08T01:32:14.892734+07:00 web1 sshd[330]: Connection closed by authenticating user admin 10.88.0.66 port 51674 [preauth]
+2026-12-08T01:32:14.892865+07:00 web1 sshd[331]: Connection closed by authenticating user admin 10.88.0.66 port 51694 [preauth]
+2026-12-08T01:32:14.893469+07:00 web1 sshd[332]: Connection closed by authenticating user admin 10.88.0.66 port 51708 [preauth]
+2026-12-08T01:32:15.029092+07:00 web1 sshd[337]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:15.030377+07:00 web1 sshd[338]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:15.032625+07:00 web1 sshd[340]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:32:15.047054+07:00 web1 sshd[339]: Accepted password for admin from 10.88.0.66 port 52364 ssh2
+2026-12-08T01:32:15.048391+07:00 web1 sshd[339]: pam_unix(sshd:session): session opened for user admin(uid=1000) by (uid=0)
+2026-12-08T01:32:15.050892+07:00 web1 sshd[339]: pam_env(sshd:session): deprecated reading of user environment enabled
+2026-12-08T01:32:15.050923+07:00 web1 sshd[339]: pam_env(sshd:session): Unable to open env file: /etc/default/locale: No such file or directory
+2026-12-08T01:32:15.094885+07:00 web1 sshd[349]: Received disconnect from 10.88.0.66 port 52364:11: disconnected by user
+2026-12-08T01:32:15.094975+07:00 web1 sshd[349]: Disconnected from user admin 10.88.0.66 port 52364
+2026-12-08T01:32:15.095255+07:00 web1 sshd[339]: pam_unix(sshd:session): session closed for user admin
+2026-12-08T01:32:16.444123+07:00 web1 sshd[337]: Failed password for admin from 10.88.0.66 port 52346 ssh2
+2026-12-08T01:32:16.444135+07:00 web1 sshd[338]: Failed password for admin from 10.88.0.66 port 52348 ssh2
+2026-12-08T01:32:16.445687+07:00 web1 sshd[340]: Failed password for admin from 10.88.0.66 port 52372 ssh2
+2026-12-08T01:32:17.592791+07:00 web1 sshd[340]: Connection closed by authenticating user admin 10.88.0.66 port 52372 [preauth]
+2026-12-08T01:32:17.597164+07:00 web1 sshd[338]: Connection closed by authenticating user admin 10.88.0.66 port 52348 [preauth]
+2026-12-08T01:32:17.599226+07:00 web1 sshd[337]: Connection closed by authenticating user admin 10.88.0.66 port 52346 [preauth]
+2026-12-08T01:33:34.538012+07:00 web1 sshd[371]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:34.539414+07:00 web1 sshd[370]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:34.540645+07:00 web1 sshd[368]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:34.542084+07:00 web1 sshd[369]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:36.465624+07:00 web1 sshd[370]: Failed password for admin from 10.88.0.66 port 51182 ssh2
+2026-12-08T01:33:36.465699+07:00 web1 sshd[371]: Failed password for admin from 10.88.0.66 port 51196 ssh2
+2026-12-08T01:33:36.465987+07:00 web1 sshd[368]: Failed password for admin from 10.88.0.66 port 51178 ssh2
+2026-12-08T01:33:36.467644+07:00 web1 sshd[369]: Failed password for admin from 10.88.0.66 port 51166 ssh2
+2026-12-08T01:33:37.102082+07:00 web1 sshd[368]: Connection closed by authenticating user admin 10.88.0.66 port 51178 [preauth]
+2026-12-08T01:33:37.109151+07:00 web1 sshd[371]: Connection closed by authenticating user admin 10.88.0.66 port 51196 [preauth]
+2026-12-08T01:33:37.110191+07:00 web1 sshd[369]: Connection closed by authenticating user admin 10.88.0.66 port 51166 [preauth]
+2026-12-08T01:33:37.110365+07:00 web1 sshd[370]: Connection closed by authenticating user admin 10.88.0.66 port 51182 [preauth]
+2026-12-08T01:33:37.276493+07:00 web1 sshd[378]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:37.277123+07:00 web1 sshd[379]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:37.278399+07:00 web1 sshd[376]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:37.278616+07:00 web1 sshd[377]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=10.88.0.66  user=admin
+2026-12-08T01:33:39.614159+07:00 web1 sshd[378]: Failed password for admin from 10.88.0.66 port 51238 ssh2
+2026-12-08T01:33:39.614165+07:00 web1 sshd[379]: Failed password for admin from 10.88.0.66 port 51252 ssh2
+2026-12-08T01:33:39.614730+07:00 web1 sshd[377]: Failed password for admin from 10.88.0.66 port 51210 ssh2
+2026-12-08T01:33:39.614814+07:00 web1 sshd[376]: Failed password for admin from 10.88.0.66 port 51222 ssh2
+2026-12-08T01:34:34.563822+07:00 web1 sshd[379]: Connection closed by authenticating user admin 10.88.0.66 port 51252 [preauth]
+2026-12-08T01:34:34.568587+07:00 web1 sshd[377]: Connection closed by authenticating user admin 10.88.0.66 port 51210 [preauth]
+2026-12-08T01:34:34.569407+07:00 web1 sshd[378]: Connection closed by authenticating user admin 10.88.0.66 port 51238 [preauth]
+2026-12-08T01:34:34.578670+07:00 web1 sshd[376]: Connection closed by authenticating user admin 10.88.0.66 port 51222 [preauth]
+2026-12-08T01:35:25.905642+07:00 web1 sshd[394]: error: kex_exchange_identification: Connection closed by remote host
+2026-12-08T01:35:25.905687+07:00 web1 sshd[394]: Connection closed by 10.88.0.66 port 34036
+2026-12-08T01:37:38.253925+07:00 web1 sshd[395]: error: kex_exchange_identification: Connection closed by remote host
+2026-12-08T01:37:38.253958+07:00 web1 sshd[395]: Connection closed by 10.88.0.5 port 34810
+2026-12-08T01:39:39.638182+07:00 web1 sshd[396]: error: kex_exchange_identification: Connection closed by remote host
+2026-12-08T01:39:39.638216+07:00 web1 sshd[396]: Connection closed by 10.88.0.66 port 55426

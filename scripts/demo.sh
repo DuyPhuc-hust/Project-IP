@@ -63,6 +63,14 @@ printf "${Y}  Giới hạn kết nối đồng thời mỗi IP (nginx limit_conn
 run $LAB connlimit
 pause 6
 
+scene "KB2b - Quét cổng TCP SYN (nmap -sS)" "Không có log ứng dụng -> tường lửa log gói SYN bị drop, CrowdSec đọc và chặn IP"
+$LAB reset >/dev/null 2>&1
+wait_bh 65
+run $LAB attack portscan web1
+docker compose exec -T crowdsec cscli alerts list --since 2m -s crowdsecurity/iptables-scan-multi_ports -l 3
+run $LAB check attacker
+pause 6
+
 scene "KB2 - Dò quét (nmap + dò file nhạy cảm)" "Request dò quét bị AppSec trả 403; CrowdSec sinh alert và chặn IP"
 $LAB reset >/dev/null 2>&1
 wait_bh 65

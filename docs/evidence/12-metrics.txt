@@ -1,0 +1,290 @@
+$ cs cscli metrics
++-------------------------------------------------------------------------------------------------------------------------------+
+| Acquisition Metrics                                                                                                           |
++-------------------------------------+------------+--------------+----------------+------------------------+-------------------+
+| Source                              | Lines read | Lines parsed | Lines unparsed | Lines poured to bucket | Lines whitelisted |
++-------------------------------------+------------+--------------+----------------+------------------------+-------------------+
+| appsec:appsec                       | 2.16k      | 2.16k        | -              | 2.15k                  | -                 |
+| file:/var/log/web1/auth.log         | 356        | 332          | 24             | 1.00k                  | -                 |
+| file:/var/log/web1/fw.log           | 3.43k      | 3.43k        | -              | 3.27k                  | -                 |
+| file:/var/log/web1/nginx-access.log | 8.61k      | 8.61k        | -              | 2.46k                  | 6.20k             |
+| file:/var/log/web1/nginx-error.log  | 1.12k      | 1.12k        | -              | 51                     | 525               |
+| file:/var/log/web2/auth.log         | 86         | 50           | 36             | 144                    | 8                 |
+| file:/var/log/web2/nginx-access.log | 4.49k      | 4.49k        | -              | 15.27k                 | 1                 |
+| file:/var/log/web2/nginx-error.log  | 4.44k      | 4.43k        | 8              | 1.60k                  | -                 |
++-------------------------------------+------------+--------------+----------------+------------------------+-------------------+
++---------------------------------------------------------------+
+| Local API Alerts                                              |
++-------------------------------------------------------+-------+
+| Reason                                                | Count |
++-------------------------------------------------------+-------+
+| crowdsecurity/http-wordpress-scan                     | 9     |
+| anomaly score block: lfi: 5, anomaly: 10,             | 82    |
+| anomaly score block: lfi: 60, rce: 10, anomaly: 90,   | 2     |
+| crowdsecurity/http-technology-probing                 | 10    |
+| crowdsecurity/appsec-native                           | 21    |
+| crowdsecurity/http-backdoors-attempts                 | 10    |
+| crowdsecurity/http-path-traversal-probing             | 10    |
+| crowdsecurity/iptables-scan-multi_ports               | 3     |
+| anomaly score block: anomaly: 5,                      | 7626  |
+| anomaly score block: lfi: 10, rce: 20, anomaly: 30,   | 11    |
+| anomaly score block: lfi: 50, anomaly: 70,            | 2     |
+| crowdsecurity/http-cve-2021-41773                     | 10    |
+| crowdsecurity/http-probing                            | 10    |
+| anomaly score block: lfi: 40, rce: 10, anomaly: 50,   | 11    |
+| anomaly score block: sql_injection: 10, anomaly: 10,  | 11    |
+| crowdsecurity/http-admin-interface-probing            | 10    |
+| crowdsecurity/http-cve-probing                        | 10    |
+| import /blocklists/shared-blocklist.txt: 4 IPs        | 7     |
+| anomaly score block: lfi: 45, anomaly: 50,            | 8     |
+| anomaly score block: lfi: 5, anomaly: 5,              | 11    |
+| anomaly score block: rce: 5, anomaly: 5,              | 11    |
+| crowdsecurity/ssh-bf                                  | 39    |
+| lab/http-flood                                        | 20    |
+| anomaly score block: lfi: 10, anomaly: 20,            | 2     |
+| anomaly score block: lfi: 40, anomaly: 45,            | 2     |
+| anomaly score block: xss: 50, anomaly: 50,            | 11    |
+| lab/http-auth-bf                                      | 5     |
+| Enabling body inspection                              | 11    |
+| crowdsecurity/apache_log4j2_cve-2021-44228            | 11    |
+| crowdsecurity/http-generic-bf                         | 5     |
+| crowdsecurity/nginx-req-limit-exceeded                | 5     |
+| anomaly score block: lfi: 5, anomaly: 15,             | 10    |
+| anomaly score block: anomaly: 7,                      | 10    |
+| crowdsecurity/CVE-2017-9841                           | 21    |
+| crowdsecurity/http-crawl-non_statics                  | 20    |
+| crowdsecurity/http-sensitive-files                    | 10    |
+| crowdsecurity/ssh-slow-bf                             | 37    |
+| anomaly score block: anomaly: 10,                     | 179   |
+| anomaly score block: sql_injection: 40, anomaly: 40,  | 11    |
+| crowdsecurity/http-bad-user-agent                     | 10    |
++-------------------------------------------------------+-------+
++---------------------------------+
+| Bot Detection Infrastructure Me |
+| trics                           |
++-------------------------+-------+
+| Metric                  | Count |
++-------------------------+-------+
+| Signing key regenerated | 0     |
+| Signing key evicted     | 0     |
+| Dynamic module evicted  | 0     |
++-------------------------+-------+
++-----------------------------------------------------------------------------------+
+| Appsec Metrics                                                                    |
++---------------+-----------+---------+---------------+--------------+--------------+
+| Appsec Engine | Processed | Blocked | Ch. Requested | Ch. Accepted | Ch. Rejected |
++---------------+-----------+---------+---------------+--------------+--------------+
+| 0.0.0.0:7422/ | 9.66k     | 2.15k   | -             | -            | -            |
++---------------+-----------+---------+---------------+--------------+--------------+
++------------------------------------------------------+
+| Appsec '0.0.0.0:7422/' Rules Metrics                 |
++------------------------------------------+-----------+
+| Rule ID                                  | Triggered |
++------------------------------------------+-----------+
+| 901340                                   | 2.15k     |
+| 913100                                   | 2.13k     |
+| 920270                                   | 2         |
+| 920340                                   | 2         |
+| 920440                                   | 51        |
+| 930100                                   | 10        |
+| 930110                                   | 10        |
+| 930120                                   | 10        |
+| 930130                                   | 28        |
+| 932160                                   | 5         |
+| 932230                                   | 2         |
+| 941100                                   | 2         |
+| 941110                                   | 2         |
+| 941160                                   | 2         |
+| 941180                                   | 2         |
+| 941390                                   | 2         |
+| 942100                                   | 4         |
+| 942190                                   | 2         |
+| 942270                                   | 2         |
+| 942360                                   | 2         |
+| 944150                                   | 2         |
+| 949110                                   | 2.14k     |
+| 980170                                   | 2.15k     |
+| crowdsecurity/experimental-no-user-agent | 8         |
+| crowdsecurity/vpatch-CVE-2017-9841       | 4         |
+| crowdsecurity/vpatch-env-access          | 4         |
+| crowdsecurity/vpatch-git-config          | 6         |
++------------------------------------------+-----------+
++--------------------------------------------------------------------------------------+
+| Bouncer Metrics (web1) since 2026-12-07 17:38:49 +0700 +07                           |
++----------------------------+------------------+-------------------+------------------+
+| Origin                     | active_decisions |      dropped      |     processed    |
+|                            |        IPs       |  bytes  | packets |  bytes | packets |
++----------------------------+------------------+---------+---------+--------+---------+
+| CAPI (community blocklist) |           14.67k |       0 |       0 |      - |       - |
+| crowdsec (security engine) |                0 | 528.05k |   9.16k |      - |       - |
+| cscli-import               |                3 |   1.44k |      24 |      - |       - |
++----------------------------+------------------+---------+---------+--------+---------+
+|                      Total |           14.67k | 529.49k |   9.18k | 41.78M | 412.36k |
++----------------------------+------------------+---------+---------+--------+---------+
++--------------------------------------------------+
+| Bouncer Metrics (web1_nginx) since 2026-12-07 17 |
+| :38:49 +0700 +07                                 |
++----------------------------+---------+-----------+
+| Origin                     | dropped | processed |
+|                            | request |  request  |
++----------------------------+---------+-----------+
+| crowdsec (security engine) |   4.54k |         - |
++----------------------------+---------+-----------+
+|                      Total |   4.54k |    44.83k |
++----------------------------+---------+-----------+
++------------------------------------------------------------------------------------+
+| Bouncer Metrics (web2) since 2026-12-07 17:38:49 +0700 +07                         |
++----------------------------+------------------+-----------------+------------------+
+| Origin                     | active_decisions |     dropped     |     processed    |
+|                            |        IPs       | bytes | packets |  bytes | packets |
++----------------------------+------------------+-------+---------+--------+---------+
+| CAPI (community blocklist) |           14.67k |     0 |       0 |      - |       - |
+| crowdsec (security engine) |                0 | 8.53k |     145 |      - |       - |
+| cscli-import               |                3 |   480 |       8 |      - |       - |
++----------------------------+------------------+-------+---------+--------+---------+
+|                      Total |           14.67k | 9.01k |     153 | 20.37M | 147.54k |
++----------------------------+------------------+-------+---------+--------+---------+
++--------------------------------------------------+
+| Bouncer Metrics (web2_nginx) since 2026-12-07 17 |
+| :38:49 +0700 +07                                 |
++----------------------------+---------+-----------+
+| Origin                     | dropped | processed |
+|                            | request |  request  |
++----------------------------+---------+-----------+
+| crowdsec (security engine) |  11.05k |         - |
++----------------------------+---------+-----------+
+|                      Total |  11.05k |    17.64k |
++----------------------------+---------+-----------+
++--------------------------------------------------+
+| Local API Decisions                              |
++------------------+--------------+--------+-------+
+| Reason           | Origin       | Action | Count |
++------------------+--------------+--------+-------+
+| http:scan        | CAPI         | ban    | 1149  |
+| ssh:bruteforce   | CAPI         | ban    | 5285  |
+| shared-blocklist | cscli-import | ban    | 21    |
+| http:bruteforce  | CAPI         | ban    | 28    |
+| http:crawl       | CAPI         | ban    | 7     |
+| http:dos         | CAPI         | ban    | 9     |
+| http:exploit     | CAPI         | ban    | 8546  |
++------------------+--------------+--------+-------+
++--------------------------------------+
+| Local API Metrics                    |
++----------------------+--------+------+
+| Route                | Method | Hits |
++----------------------+--------+------+
+| /v1/alerts           | GET    | 23   |
+| /v1/alerts           | POST   | 27   |
+| /v1/allowlists       | GET    | 28   |
+| /v1/allowlists/check | POST   | 2    |
+| /v1/decisions        | DELETE | 72   |
+| /v1/decisions        | GET    | 190  |
+| /v1/decisions/stream | GET    | 1538 |
+| /v1/decisions/stream | HEAD   | 8    |
+| /v1/heartbeat        | GET    | 23   |
+| /v1/usage-metrics    | POST   | 9    |
+| /v1/watchers/login   | POST   | 253  |
++----------------------+--------+------+
++---------------------------------------------------+
+| Local API Bouncers Metrics                        |
++------------+----------------------+--------+------+
+| Bouncer    | Route                | Method | Hits |
++------------+----------------------+--------+------+
+| web1       | /v1/decisions/stream | GET    | 769  |
+| web1_nginx | /v1/decisions        | GET    | 183  |
+| web1_nginx | /v1/decisions/stream | HEAD   | 5    |
+| web2       | /v1/decisions/stream | GET    | 769  |
+| web2_nginx | /v1/decisions        | GET    | 7    |
+| web2_nginx | /v1/decisions/stream | HEAD   | 3    |
++------------+----------------------+--------+------+
++------------------------------------------------+
+| Local API Bouncers Decisions                   |
++------------+---------------+-------------------+
+| Bouncer    | Empty answers | Non-empty answers |
++------------+---------------+-------------------+
+| web1_nginx | 142           | 41                |
+| web2_nginx | 5             | 2                 |
++------------+---------------+-------------------+
++--------------------------------------------------+
+| Local API Machines Metrics                       |
++-----------+----------------------+--------+------+
+| Machine   | Route                | Method | Hits |
++-----------+----------------------+--------+------+
+| localhost | /v1/decisions        | DELETE | 72   |
+| localhost | /v1/alerts           | GET    | 23   |
+| localhost | /v1/alerts           | POST   | 27   |
+| localhost | /v1/allowlists       | GET    | 28   |
+| localhost | /v1/heartbeat        | GET    | 23   |
+| localhost | /v1/allowlists/check | POST   | 2    |
++-----------+----------------------+--------+------+
++------------------------------------------------------------------------------+
+| Parser Metrics                                                               |
++-------------------------------------------------+--------+--------+----------+
+| Parsers                                         | Hits   | Parsed | Unparsed |
++-------------------------------------------------+--------+--------+----------+
+| child-child-crowdsecurity/nginx-logs            | 167    | 167    | -        |
+| child-crowdsecurity/http-logs                   | 55.95k | 37.46k | 18.49k   |
+| child-crowdsecurity/nginx-logs                  | 24.25k | 18.65k | 5.60k    |
+| child-crowdsecurity/sshd-logs                   | 3.13k  | 376    | 2.75k    |
+| child-crowdsecurity/sshd-success-logs           | 66     | 6      | 60       |
+| child-crowdsecurity/syslog-logs                 | 7.74k  | 3.87k  | 3.87k    |
+| crowdsecurity/appsec-logs                       | 2.16k  | 2.16k  | -        |
+| crowdsecurity/cdn-whitelist                     | 2.21k  | 2.21k  | -        |
+| crowdsecurity/dateparse-enrich                  | 22.46k | 22.46k | -        |
+| crowdsecurity/google-special-crawlers-whitelist | 2.21k  | 2.21k  | -        |
+| crowdsecurity/http-logs                         | 18.65k | 18.64k | 6        |
+| crowdsecurity/iptables-logs                     | 3.43k  | 3.43k  | -        |
+| crowdsecurity/nginx-logs                        | 18.66k | 18.65k | 8        |
+| crowdsecurity/non-syslog                        | 20.82k | 20.82k | -        |
+| crowdsecurity/public-dns-allowlist              | 24.62k | 24.62k | -        |
+| crowdsecurity/rdns                              | 2.21k  | 2.21k  | -        |
+| crowdsecurity/seo-bots-whitelist                | 2.21k  | 2.21k  | -        |
+| crowdsecurity/sshd-logs                         | 442    | 376    | 66       |
+| crowdsecurity/sshd-success-logs                 | 66     | 6      | 60       |
+| crowdsecurity/syslog-logs                       | 3.87k  | 3.87k  | -        |
+| lab/whitelist                                   | 24.62k | 24.62k | -        |
++-------------------------------------------------+--------+--------+----------+
++----------------------------------------------------------------------------------------------------------+
+| Scenario Metrics                                                                                         |
++--------------------------------------------+---------------+-----------+--------------+--------+---------+
+| Scenario                                   | Current Count | Overflows | Instantiated | Poured | Expired |
++--------------------------------------------+---------------+-----------+--------------+--------+---------+
+| LePresidente/http-generic-403-bf           | -             | -         | 2            | 2      | 2       |
+| crowdsecurity/CVE-2017-9841                | -             | 4         | 4            | -      | -       |
+| crowdsecurity/apache_log4j2_cve-2021-44228 | -             | 2         | 2            | -      | -       |
+| crowdsecurity/appsec-native                | -             | 537       | 538          | 2.15k  | 1       |
+| crowdsecurity/http-admin-interface-probing | -             | 216       | 216          | 648    | -       |
+| crowdsecurity/http-backdoors-attempts      | -             | 4         | 8            | 12     | 4       |
+| crowdsecurity/http-bad-user-agent          | -             | 2.23k     | 2.23k        | 4.46k  | 4       |
+| crowdsecurity/http-crawl-non_statics       | -             | 67        | 84           | 2.85k  | 17      |
+| crowdsecurity/http-cve-2021-41773          | -             | 2         | 2            | -      | -       |
+| crowdsecurity/http-cve-probing             | -             | 2         | 2            | -      | -       |
+| crowdsecurity/http-generic-bf              | -             | 2         | 4            | 16     | 2       |
+| crowdsecurity/http-path-traversal-probing  | -             | 6         | 10           | 32     | 4       |
+| crowdsecurity/http-probing                 | -             | 374       | 384          | 4.15k  | 10      |
+| crowdsecurity/http-sensitive-files         | -             | 20        | 31           | 114    | 11      |
+| crowdsecurity/http-technology-probing      | -             | 46        | 46           | -      | -       |
+| crowdsecurity/http-wordpress-scan          | -             | 2         | 4            | 12     | 2       |
+| crowdsecurity/http-xss-probbing            | -             | -         | 2            | 2      | 2       |
+| crowdsecurity/iptables-scan-multi_ports    | -             | 182       | 357          | 3.27k  | 175     |
+| crowdsecurity/nginx-req-limit-exceeded     | 2             | 24        | 27           | 151    | 1       |
+| crowdsecurity/ssh-bf                       | 11            | 53        | 69           | 372    | 5       |
+| crowdsecurity/ssh-bf_user-enum             | 3             | -         | 13           | 15     | 10      |
+| crowdsecurity/ssh-slow-bf                  | 18            | 29        | 49           | 372    | 1       |
+| crowdsecurity/ssh-slow-bf_user-enum        | 6             | -         | 6            | 8      | -       |
+| crowdsecurity/ssh-time-based-bf            | 5             | -         | 8            | 372    | -       |
+| crowdsecurity/ssh-time-based-bf_user-enum  | 5             | -         | 8            | 10     | -       |
+| lab/http-auth-bf                           | -             | 2         | 19           | 33     | 17      |
+| lab/http-flood                             | -             | 64        | 114          | 6.90k  | 50      |
++--------------------------------------------+---------------+-----------+--------------+--------+---------+
++----------------------------------------------------------------------------------------------------------------+
+| Whitelist Metrics                                                                                              |
++-------------------------------------------------+----------------------------------------+-------+-------------+
+| Whitelist                                       | Reason                                 | Hits  | Whitelisted |
++-------------------------------------------------+----------------------------------------+-------+-------------+
+| crowdsecurity/cdn-whitelist                     | CDN provider                           | 2210  | -           |
+| crowdsecurity/google-special-crawlers-whitelist | Google special crawlers ip range       | 2210  | -           |
+| crowdsecurity/public-dns-allowlist              | public DNS server                      | 24618 | -           |
+| crowdsecurity/seo-bots-whitelist                | good bots (search engine crawlers)     | 2210  | -           |
+| lab/whitelist                                   | lab infrastructure / admin workstation | 24618 | 6737        |
++-------------------------------------------------+----------------------------------------+-------+-------------+

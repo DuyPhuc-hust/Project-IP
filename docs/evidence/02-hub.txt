@@ -1,0 +1,23 @@
+$ cs cscli hub list
+Loaded: 180 parsers, 14 postoverflows, 803 scenarios, 11 contexts, 29 appsec-configs, 246 appsec-rules, 184 collections
+Unmanaged items: 3 local, 0 tainted
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Type         Name                                    📦 Status      Version  Details                                                                              
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ collections  crowdsecurity/appsec-crs-inband         ✔️  up-to-date  0.3      1 parser(s) / 1 scenario(s) / 1 context(s) / 1 appsec-config(s) / 1 appsec-rule(s)   
+ collections  crowdsecurity/appsec-generic-rules      ✔️  up-to-date  1.1      1 parser(s) / 3 scenario(s) / 1 context(s) / 2 appsec-config(s) / 6 appsec-rule(s)   
+ collections  crowdsecurity/appsec-virtual-patching   ✔️  up-to-date  17.3     1 parser(s) / 3 scenario(s) / 1 context(s) / 2 appsec-config(s) / 216 appsec-rule(s) 
+ collections  crowdsecurity/iptables                  ✔️  up-to-date  0.3      1 parser(s) / 1 scenario(s) / 1 context(s)                                           
+ collections  crowdsecurity/linux                     ✔️  up-to-date  0.4      3 parser(s) / 2 collection(s)                                                        
+ collections  ├─ crowdsecurity/sshd                   ✔️  up-to-date  0.9      2 parser(s) / 6 scenario(s) / 1 context(s)                                           
+ collections  └─ crowdsecurity/whitelist-good-actors  ✔️  up-to-date  0.4      1 parser(s) / 4 postoverflow(s)                                                      
+ collections  crowdsecurity/nginx                     ✔️  up-to-date  0.3      1 parser(s) / 1 scenario(s) / 1 collection(s)                                        
+ collections  └─ crowdsecurity/base-http-scenarios    ✔️  up-to-date  1.4      1 parser(s) / 17 scenario(s) / 1 context(s) / 1 collection(s)                        
+ collections     └─ crowdsecurity/http-cve            ✔️  up-to-date  3.0      30 scenario(s)                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ parsers      crowdsecurity/cri-logs                  ✔️  up-to-date  0.1                                                                                           
+ parsers      crowdsecurity/docker-logs               ✔️  up-to-date  0.1                                                                                           
+ parsers      lab/whitelist                           🏠  local                                                                                                    
+ scenarios    lab/http-auth-bf                        🏠  local                                                                                                    
+ scenarios    lab/http-flood                          🏠  local                                                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------

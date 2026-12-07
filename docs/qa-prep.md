@@ -97,3 +97,6 @@ nginx trả 401 khi sai mật khẩu, scenario tự viết `lab/http-auth-bf` đ
 **29. Có đo chặn nhầm không?**
 Có, máy `user` (không whitelist) giả lập người dùng thật: duyệt web, tải trang nhiều tài nguyên, gõ sai mật khẩu SSH, và quét ngưỡng tốc độ để so với công thức leaky bucket 100/(R−10). Kết quả trong `docs/false-positive-results.md`.
 
+**30. CrowdSec chỉ đọc log, vậy quét cổng SYN (không có log ứng dụng) thì sao?**
+Ban đầu không phát hiện được (đã ghi trong hạn chế). Lab bổ sung: tường lửa nftables trên web1/web2 chỉ mở 22/80, gói SYN tới cổng khác bị drop và `log group 1`; `ulogd2` nhận qua NFLOG và gửi ra syslog; rsyslog ghi theo định dạng log kernel để parser `crowdsecurity/iptables-logs` đọc; scenario `iptables-scan-multi_ports` (15 cổng khác nhau, rò 5s) chặn IP. Phải dùng ulogd vì container không đọc được log kernel. *Minh họa: `./scripts/lab.sh attack portscan web1`.* Hạn chế: quét rất chậm vẫn lọt.
+

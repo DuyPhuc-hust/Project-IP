@@ -1,0 +1,33 @@
+$ cs sh -c cscli decisions list -a -o raw | head -n 30; echo ...; echo "Tổng (kể cả CAPI): $(cscli decisions list -a -o raw | tail -n +2 | wc -l)"
+id,source,ip,reason,action,country,as,events_count,expiration,simulated,alert_id
+30293,cscli-import,Ip:10.88.0.77,shared-blocklist,ban,,,4,-10m9s,false,8290
+30294,cscli-import,Ip:203.0.113.10,shared-blocklist,ban,,,4,23h49m28s,false,8290
+30295,cscli-import,Ip:203.0.113.11,shared-blocklist,ban,,,4,23h49m28s,false,8290
+30296,cscli-import,Ip:198.51.100.0,shared-blocklist,ban,,,4,23h49m28s,false,8290
+15239,CAPI,Ip:185.220.101.0,ssh:bruteforce,ban,,,0,164h26m48s,false,6094
+15240,CAPI,Ip:185.220.101.100,ssh:bruteforce,ban,,,0,164h26m48s,false,6094
+15241,CAPI,Ip:147.185.132.100,ssh:bruteforce,ban,,,0,158h26m48s,false,6094
+15242,CAPI,Ip:104.152.52.100,ssh:bruteforce,ban,,,0,155h26m48s,false,6094
+15243,CAPI,Ip:198.235.24.100,ssh:bruteforce,ban,,,0,162h26m48s,false,6094
+15244,CAPI,Ip:205.210.31.200,ssh:bruteforce,ban,,,0,155h26m48s,false,6094
+15245,CAPI,Ip:104.152.52.200,ssh:bruteforce,ban,,,0,157h26m48s,false,6094
+15246,CAPI,Ip:198.235.24.200,ssh:bruteforce,ban,,,0,155h26m48s,false,6094
+15247,CAPI,Ip:103.86.180.10,ssh:bruteforce,ban,,,0,149h26m48s,false,6094
+15248,CAPI,Ip:136.232.11.10,ssh:bruteforce,ban,,,0,164h26m48s,false,6094
+15249,CAPI,Ip:205.210.31.10,ssh:bruteforce,ban,,,0,164h26m48s,false,6094
+15250,CAPI,Ip:185.129.61.10,ssh:bruteforce,ban,,,0,164h26m48s,false,6094
+15251,CAPI,Ip:147.185.132.10,ssh:bruteforce,ban,,,0,162h26m48s,false,6094
+15252,CAPI,Ip:198.235.24.10,ssh:bruteforce,ban,,,0,145h26m48s,false,6094
+15253,CAPI,Ip:207.90.244.10,ssh:bruteforce,ban,,,0,162h26m48s,false,6094
+15254,CAPI,Ip:51.75.194.10,ssh:bruteforce,ban,,,0,126h26m48s,false,6094
+15255,CAPI,Ip:211.53.58.10,ssh:bruteforce,ban,,,0,162h26m48s,false,6094
+15256,CAPI,Ip:118.193.59.10,ssh:bruteforce,ban,,,0,93h26m48s,false,6094
+15257,CAPI,Ip:185.220.101.110,ssh:bruteforce,ban,,,0,163h26m48s,false,6094
+15258,CAPI,Ip:205.210.31.110,ssh:bruteforce,ban,,,0,150h26m48s,false,6094
+15259,CAPI,Ip:104.152.52.110,ssh:bruteforce,ban,,,0,141h26m48s,false,6094
+15260,CAPI,Ip:198.235.24.110,ssh:bruteforce,ban,,,0,150h26m48s,false,6094
+15261,CAPI,Ip:57.128.24.240,ssh:bruteforce,ban,,,0,165h26m48s,false,6094
+15262,CAPI,Ip:185.91.69.110,ssh:bruteforce,ban,,,0,163h26m48s,false,6094
+15263,CAPI,Ip:205.210.31.210,ssh:bruteforce,ban,,,0,153h26m48s,false,6094
+...
+Tổng (kể cả CAPI): 15047

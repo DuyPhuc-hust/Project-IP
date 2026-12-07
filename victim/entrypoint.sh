@@ -6,7 +6,7 @@ set -euo pipefail
 PROTECTION=${PROTECTION:-crowdsec}
 
 mkdir -p /var/log/lab /run/sshd
-touch /var/log/lab/auth.log /var/log/lab/nginx-access.log /var/log/lab/nginx-error.log
+touch /var/log/lab/auth.log /var/log/lab/nginx-access.log /var/log/lab/nginx-error.log /var/log/lab/fw.log
 
 if [ "$PROTECTION" = crowdsec ]; then
   : "${LAPI_URL:?LAPI_URL is required}"
@@ -24,6 +24,13 @@ if [ "$PROTECTION" = crowdsec ]; then
          -e "s|^API_KEY=.*|API_KEY=${NGINX_BOUNCER_KEY}|" \
          -e "s|^APPSEC_URL=.*|APPSEC_URL=${APPSEC_URL:-}|" \
          -e "s|^APPSEC_FAILURE_ACTION=.*|APPSEC_FAILURE_ACTION=passthrough|" "$NCONF"
+
+  # Tường lửa máy chủ + log gói bị chặn (phát hiện quét cổng)
+  nft delete table inet labfw 2>/dev/null || true
+  nft -f /etc/labfw.nft
+  PLUGDIR=$(dirname "$(ls /usr/lib/*/ulogd/ulogd_inppkt_NFLOG.so | head -1)")
+  sed "s|__PLUGDIR__|${PLUGDIR}|" /etc/ulogd-lab.conf.tpl > /etc/ulogd-lab.conf
+  START_ULOGD=1
 else
   rm -f /etc/nginx/conf.d/crowdsec_nginx.conf
 fi
@@ -43,6 +50,7 @@ fi
 
 rm -f /run/rsyslogd.pid
 rsyslogd
+if [ "${START_ULOGD:-0}" = 1 ]; then ulogd -d -c /etc/ulogd-lab.conf; fi
 /usr/sbin/sshd
 nginx
 

@@ -50,20 +50,22 @@ case "${1:-help}" in
     title "Collections"; cscli collections list
     ;;
   attack)
-    kind=${2:?ssh|scan|flood|web|webbf}; target=${3:-web1}
+    kind=${2:?ssh|scan|flood|web|webbf|portscan}; target=${3:-web1}
+    ATK=${ATK:-attacker}   # máy tấn công (attacker, attacker2, user)
     case "$kind" in
       ssh)
         dc exec -T "$target" sh -c 'wc -l < /var/log/lab/auth.log > /tmp/auth.mark'
-        dc exec -T attacker /opt/attack/ssh-bruteforce.sh "$target" admin "${4:-60}"
+        dc exec -T "$ATK" /opt/attack/ssh-bruteforce.sh "$target" admin "${4:-60}"
         title "Phía server ${target} (auth.log trong lúc tấn công)"
         dc exec -T "$target" sh -c 'tail -n +$(( $(cat /tmp/auth.mark) + 1 )) /var/log/lab/auth.log > /tmp/seg
           echo "Đăng nhập sai (Failed password): $(grep -c "Failed password" /tmp/seg)"
           echo "Đăng nhập thành công (Accepted)  : $(grep -c "Accepted" /tmp/seg)"' ;;
-      scan)  dc exec -T attacker /opt/attack/recon-scan.sh "$target" ;;
-      flood) dc exec -T attacker /opt/attack/http-flood.sh "$target" "${4:-30}" ;;
-      web)   dc exec -T attacker /opt/attack/web-attacks.sh "$target" ;;
-      webbf) dc exec -T attacker /opt/attack/http-bruteforce.sh "$target" webadmin "${4:-25}" ;;
-      *) echo "attack ssh|scan|flood|web|webbf [web1|web2|web3]"; exit 1 ;;
+      scan)  dc exec -T "$ATK" /opt/attack/recon-scan.sh "$target" ;;
+      flood) dc exec -T "$ATK" /opt/attack/http-flood.sh "$target" "${4:-30}" ;;
+      web)   dc exec -T "$ATK" /opt/attack/web-attacks.sh "$target" ;;
+      webbf) dc exec -T "$ATK" /opt/attack/http-bruteforce.sh "$target" webadmin "${4:-25}" ;;
+      portscan) dc exec -T -e LIMIT="${LIMIT:-60}" "$ATK" /opt/attack/port-scan.sh "$target" ;;
+      *) echo "attack ssh|scan|flood|web|webbf|portscan [web1|web2|web3]"; exit 1 ;;
     esac ;;
   check)
     shift
@@ -81,7 +83,7 @@ case "${1:-help}" in
     echo "[*] Chờ bouncer đồng bộ"; sleep 3 ;;
   reset)
     dc exec -T attacker pkill -KILL -x hydra 2>/dev/null || true
-    dc exec -T attacker sh -c 'pkill -KILL -x xargs; pkill -KILL -x sshpass; pkill -KILL -x ssh; pkill -KILL -x curl; true'
+    for h in attacker attacker2 user; do dc exec -T "$h" sh -c 'pkill -KILL -x xargs; pkill -KILL -x sshpass; pkill -KILL -x ssh; pkill -KILL -x curl; pkill -KILL -x nmap; true'; done
     dc exec -T web3 fail2ban-client unban --all >/dev/null 2>&1 || true
     dc exec -T web2 faillock --user student --reset >/dev/null 2>&1 || true
     dc exec -T web2 faillock --user admin --reset >/dev/null 2>&1 || true
@@ -128,7 +130,8 @@ case "${1:-help}" in
     login admin student 'N3xtGen-Lab#2026'
     echo; dc exec -T web2 faillock --user student
     echo "CrowdSec chặn IP nào?"
-    cscli decisions list -o raw | grep -E '10\.88\.0\.(66|77)' | cut -d, -f3,4 || echo "  chưa IP nào -> lúc này chỉ faillock bắt được kiểu tấn công chậm, luân phiên IP"
+    act=$(cscli decisions list -o raw | awk -F, '$3 ~ /10\.88\.0\.(66|77)$/ && $9 !~ /^-/ {print "  " $3 " " $4}')
+    [ -n "$act" ] && echo "$act" || echo "  chưa IP nào -> lúc này chỉ faillock bắt được kiểu tấn công chậm, luân phiên IP"
     echo "Quản trị viên mở khóa: faillock --user student --reset"
     dc exec -T web2 faillock --user student --reset
     login admin student 'N3xtGen-Lab#2026'
@@ -155,11 +158,12 @@ Cách dùng: ./scripts/lab.sh <lệnh>
   up                       Dựng lab (tạo .env, build, chạy, đợi LAPI)
   down [-v]                Dừng lab (-v: xóa luôn volume)
   status                   Trạng thái container, bouncer, collection
-  attack ssh   [web1|web2] Brute force SSH từ attacker
+  attack ssh   [web1|web2] Brute force SSH từ attacker (ATK=attacker2|user để đổi máy tấn công)
   attack scan  [web1|web2] Dò quét nmap + dò tệp nhạy cảm
   attack flood [web1|web2] HTTP flood (kiểm tra giới hạn tốc độ)
   attack web   [web1|web3] SQLi/XSS/LFI/RCE/Log4Shell (AppSec chặn inline trên web1/web2)
   attack webbf [web1|web3] Brute force đăng nhập web (HTTP Basic Auth /admin/)
+  attack portscan [web1]   Quét cổng TCP SYN (nmap -sS), phát hiện qua log tường lửa
   harden                   web2: pam_faillock (khóa tài khoản) + giới hạn địa chỉ quản trị
   check [host...]          Kiểm tra attacker/attacker2/admin có truy cập web1/web2 không
   decisions | alerts       Danh sách quyết định chặn / cảnh báo

@@ -1,26 +1,32 @@
 # Kịch bản quay video demo (≤ 10 phút)
 
-Chuẩn bị trước khi quay: `./scripts/lab.sh up` và chờ xong; mở 2 terminal (trái: tấn công, phải: `watch -n1 docker compose exec -T crowdsec cscli decisions list`) và một tab Grafana (http://127.0.0.1:3000). Nên chạy trước `./scripts/lab.sh compare` để có sẵn bảng số liệu.
+## Chuẩn bị
 
-Cách nhanh nhất: `./scripts/demo.sh` chạy lần lượt mọi cảnh dưới đây, tự đợi hết blackhole giữa các cảnh, và nhấn Enter để sang cảnh tiếp theo trong lúc thuyết minh. Cảnh KB3 có thêm phần `connlimit` (nginx `limit_conn`, TCVN 7.2.1.2đ). Hai cảnh đánh dấu "tùy chọn" làm video dài quá 10 phút: chọn một trong hai, hoặc cắt bớt phần chờ blackhole khi dựng.
+1. `./scripts/lab.sh down -v && ./scripts/lab.sh up` để số liệu sạch (thời hạn ban tăng theo số lần tái phạm, lab chạy lâu sẽ thấy ban rất dài).
+2. Chạy trước `./scripts/lab.sh compare` để có bảng so sánh Fail2ban (cảnh 9 hiển thị lại bảng này).
+3. Terminal cỡ chữ lớn (khoảng 110 cột), một tab Grafana http://127.0.0.1:3000 để chèn vào cảnh 11.
+4. Chạy `./scripts/demo-video.sh`: mỗi cảnh tự chạy lệnh, nhấn **Enter** để sang cảnh tiếp theo sau khi thuyết minh xong.
 
-| Thời gian | Nội dung | Lệnh / thao tác | Điểm cần nói |
-|---|---|---|---|
-| 0:00–0:40 | Giới thiệu lab | Sơ đồ trong README, `./scripts/lab.sh status` | 3 máy chủ (2 CrowdSec, 1 Fail2ban đối chứng), mạng lab cô lập, bouncer đã kết nối |
-| 0:40–1:20 | **KB1a: chưa có bảo vệ** | `simulation on`, `attack ssh web1 60` | Tìm ra mật khẩu ở lần thử #45; CrowdSec vẫn phát hiện (`alerts` có `(simul)`) |
-| 1:20–2:00 | Cấu hình chính (đợi hết blackhole) | Mở `acquis.yaml`, `profiles.yaml`, `lab-http-flood.yaml`, `appsec.yaml` | Pipeline log → parser → scenario → profile → decision → bouncer |
-| 2:00–3:00 | **KB1b: có bảo vệ** | `simulation off`, `reset`, `attack ssh web1 30`, `nft web1` | Sau khoảng 8 lần sai thì các lần thử sau đều timeout; Accepted 0; IP nằm trong nftables set |
-| 3:00–3:30 | **KB4: chia sẻ giữa server** | `check attacker` | Chỉ tấn công web1 nhưng web2 cũng chặn |
-| 3:30–4:30 | **KB9: WAF inline (AppSec)** | `reset`, `attack web web1`, rồi `attack web web3` | web1: 8/8 payload bị 403 ngay request đầu; web3 (không có AppSec): lọt hết |
-| 4:30–5:30 | **KB3: giới hạn tốc độ** | `reset`, đợi khoảng 1 phút, `attack flood web1 15`, `decisions` | Khoảng 3s thì bị chặn, ban 2 phút do profile riêng |
-| 5:30–6:15 | **KB2: dò quét** | `reset`, đợi khoảng 1 phút, `attack scan web2`, `alerts` | Mọi request dò quét bị AppSec trả 403; alert "anomaly score block" (CRS) và scenario HTTP |
-| (tùy chọn) | **KB10: brute force đăng nhập web** | `reset`, đợi 1 phút, `attack webbf web1 20` | `limit_req` trả 429 làm chậm; khoảng 10 lần sai thì `lab/http-auth-bf` chặn IP; không tìm ra mật khẩu |
-| 6:15–7:00 | **KB5–6: blocklist + whitelist** | `blocklist`, `check attacker2`; `docker compose exec admin /opt/attack/http-flood.sh web1 8`, `check admin` | attacker2 bị chặn trước khi tấn công; admin không bị chặn |
-| 7:00–8:00 | **So sánh với Fail2ban** | `attack ssh web3 30`, `f2b`, `check attacker`; mở `docs/comparison-results.md` | Fail2ban chặn brute force ngang CrowdSec nhưng không chia sẻ, không có WAF, không có threat intel |
-| (tùy chọn) | **TCVN bổ sung trên web2** | `harden` | 5 lần sai rải qua 2 IP thì faillock khóa tài khoản, mật khẩu đúng cũng bị từ chối; attacker có đúng mật khẩu admin vẫn không SSH được (AllowUsers) |
-| 8:00–8:45 | Giám sát + SIEM | Grafana dashboard; `notify`; `cscli capi status` | Alert theo scenario, gói bị drop; alert dạng JSON để đẩy sang Wazuh; community blocklist |
-| 8:45–10:00 | Hạn chế + TCVN | Lướt `docs/limitations.md`, `docs/tcvn-11930-mapping.md` | Độ trễ, phụ thuộc log, chặn theo IP, AppSec dễ chặn nhầm; đối chiếu TCVN |
+`demo-video.sh` không phải chờ blackhole giữa các cảnh vì mỗi cảnh dùng một máy tấn công hoặc một scenario khác nhau (blackhole tính theo từng cặp scenario + IP). Phần lệnh tự chạy mất khoảng **5,5 phút** (đo bằng `AUTO=1`), còn lại khoảng 4 phút cho lời thuyết minh. Bản đầy đủ có chờ blackhole: `./scripts/demo.sh` (khoảng 15 phút).
 
-Lưu ý:
-- Sau mỗi lần một IP bị phát hiện, scenario đó có **blackhole khoảng 1 phút** (không sinh alert mới cho cùng IP). Lệnh `reset` chỉ gỡ decision chứ không xóa blackhole, nên giữa các kịch bản cùng loại phải đợi khoảng 1 phút. Dùng khoảng thời gian chờ đó để giải thích cấu hình, hoặc cắt bỏ khi dựng video.
-- Thời hạn ban tăng dần theo số lần tái phạm, nên lab chạy lâu sẽ thấy ban rất dài. Trước khi quay nên `./scripts/lab.sh down -v && ./scripts/lab.sh up` để số liệu đẹp.
+## Các cảnh
+
+| # | Thời gian (gợi ý) | Cảnh | Lệnh tự chạy | Điểm cần nói |
+|---|---|---|---|---|
+| 0 | 0:00–0:30 | Giới thiệu lab | container, bouncer | 3 máy chủ: web1, web2 dùng CrowdSec (web2 thêm faillock), web3 dùng Fail2ban đối chứng; mạng cô lập |
+| 1 | 0:30–1:30 | Brute force khi **chưa chặn** | `simulation on`, attacker2 brute force | Tìm ra mật khẩu ở lần thử #45; CrowdSec vẫn phát hiện (alert `(simul)ban`) |
+| 2 | 1:30–2:20 | Brute force khi **có CrowdSec** | attacker brute force 15s, nftables set, `check` | Khoảng 8 lần sai rồi bị DROP, Accepted 0; **web2 cũng chặn** dù không bị tấn công (chia sẻ qua LAPI) |
+| 3 | 2:20–3:00 | **WAF inline (AppSec)** | 8 payload vào web1 rồi web3 | web1: 8/8 bị 403 ngay request đầu; web3: lọt hết |
+| 4 | 3:00–3:45 | **Giới hạn tốc độ** | máy user flood 8s; `connlimit` | Scenario tự viết `lab/http-flood` (leaky bucket 100, rò 10/s) ban 2 phút; limit_conn 30: 80 kết nối thì khoảng 500/600 bị 503 |
+| 5 | 3:45–4:25 | **Quét cổng SYN** | nmap -sS 15s | Không có log ứng dụng, nên tường lửa log gói SYN bị drop; `iptables-scan-multi_ports` chặn sau vài giây |
+| 6 | 4:25–4:55 | **Dò quét HTTP** | attacker2 dò 26 đường dẫn nhạy cảm | AppSec trả 403, IP bị ban |
+| 7 | 4:55–5:30 | **Brute force đăng nhập web** | brute force `/admin/` 12s | `limit_req` trả 429 làm chậm; scenario tự viết `lab/http-auth-bf` chặn IP; không tìm ra mật khẩu |
+| 8 | 5:30–6:00 | **Blocklist chia sẻ + whitelist** | `blocklist`, `check attacker2 admin` | attacker2 bị chặn trước khi tấn công; admin không bao giờ bị chặn |
+| 9 | 6:00–6:50 | **So sánh Fail2ban** | brute force web3, `f2b`, `check`, bảng so sánh | Fail2ban chặn được nhưng chỉ trên web3; số liệu đo 10 lần (CrowdSec 7,2 ± 1,6 lần sai, Fail2ban 11,6 ± 1,2) |
+| 10 | 6:50–8:20 | **TCVN trên web2** | `harden` | 5 lần sai rải qua 2 IP thì faillock khóa tài khoản (7.2.2.1đ); attacker có đúng mật khẩu admin vẫn bị từ chối (7.2.2.2d). Cảnh có 50s chờ: dùng để giải thích, hoặc cắt khi dựng |
+| 11 | 8:20–9:30 | **Giám sát, SIEM, hạn chế** | `notify`, `capi status`; chuyển sang Grafana | Alert xuất JSON cho Wazuh; dashboard; nêu nhanh hạn chế: độ trễ, phụ thuộc log, chặn theo IP, chặn oan khi gõ sai SSH 2 lần |
+
+## Lưu ý
+
+- Lệnh `capi status` đã được lọc để không lộ tên đăng nhập CAPI của máy.
+- Nếu một cảnh cho kết quả khác (máy chậm, mạng chậm), chạy `./scripts/lab.sh reset`, đợi 1 phút rồi chạy lại riêng cảnh đó bằng lệnh tương ứng trong `./scripts/lab.sh help`.

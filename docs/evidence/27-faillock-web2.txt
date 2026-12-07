@@ -1,0 +1,21 @@
+$ docker compose exec -T web2 sh -c cat /etc/security/faillock.conf; echo; cat /etc/pam.d/common-auth; echo; grep -i faillock /var/log/lab/auth.log | tail -n 20
+# TCVN 11930:2017 mục 7.2.2.1(đ): vô hiệu hóa tài khoản tạm thời khi đăng nhập sai nhiều lần.
+# Khác CrowdSec (chặn theo IP): faillock đếm theo TÀI KHOẢN, nên kẻ tấn công đổi IP vẫn bị chặn.
+deny = 5            # khóa sau 5 lần sai liên tiếp
+fail_interval = 900 # trong vòng 15 phút
+unlock_time = 600   # tự mở khóa sau 10 phút (quản trị viên mở sớm: faillock --user <tên> --reset)
+audit               # ghi cả tên người dùng không tồn tại vào log
+
+# /etc/pam.d/common-auth khi bật HARDEN=1 (pam_faillock, xem /etc/security/faillock.conf)
+auth    required                        pam_faillock.so preauth
+auth    [success=1 default=ignore]      pam_unix.so nullok
+auth    [default=die]                   pam_faillock.so authfail
+auth    sufficient                      pam_faillock.so authsucc
+auth    requisite                       pam_deny.so
+auth    required                        pam_permit.so
+
+2026-12-07T21:30:18.009479+07:00 web2 sshd[71]: pam_faillock(sshd:auth): Consecutive login failures for user student account temporarily locked
+2026-12-07T21:41:07.085109+07:00 web2 sshd[276]: pam_faillock(sshd:auth): Consecutive login failures for user student account temporarily locked
+2026-12-07T22:28:26.145444+07:00 web2 sshd[446]: pam_faillock(sshd:auth): Consecutive login failures for user student account temporarily locked
+2026-12-08T01:30:24.760311+07:00 web2 sshd[187]: pam_faillock(sshd:auth): Consecutive login failures for user student account temporarily locked
+2026-12-08T01:43:50.640894+07:00 web2 sshd[358]: pam_faillock(sshd:auth): Consecutive login failures for user student account temporarily locked

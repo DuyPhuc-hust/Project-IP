@@ -26,12 +26,19 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends lua-cjson crowdsec-nginx-bouncer fail2ban python3-systemd- \
  && rm -rf /var/lib/apt/lists/*
 
+# Lớp bổ sung 2: ulogd2 chuyển log tường lửa (NFLOG) ra syslog -> CrowdSec phát hiện quét cổng
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ulogd2 \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY sshd-lab.conf      /etc/ssh/sshd_config.d/lab.conf
 COPY rsyslog-lab.conf   /etc/rsyslog.d/10-lab.conf
 COPY nginx-site.conf    /etc/nginx/conf.d/lab.conf
 COPY html/              /var/www/html/
 COPY bouncer.yaml.tpl   /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml.tpl
 COPY fail2ban-jail.local /etc/fail2ban/jail.local
+COPY ulogd-lab.conf.tpl /etc/ulogd-lab.conf.tpl
+COPY labfw.nft          /etc/labfw.nft
 COPY faillock.conf     /etc/security/faillock.conf
 COPY pam-common-auth-faillock /etc/pam.d/common-auth.faillock
 COPY entrypoint.sh      /entrypoint.sh

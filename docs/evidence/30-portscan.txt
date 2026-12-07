@@ -1,0 +1,28 @@
+$ sh -c docker compose exec -T web1 cat /etc/labfw.nft; echo; docker compose exec -T web1 tail -n 5 /var/log/lab/fw.log; echo; docker compose exec -T crowdsec cscli alerts list -s crowdsecurity/iptables-scan-multi_ports -l 5
+# Tường lửa máy chủ (TCVN 6.2.2.4b): chỉ mở dịch vụ cần thiết, gói SYN tới cổng khác bị DROP và ghi log.
+# Log này giúp CrowdSec phát hiện quét cổng (scenario crowdsecurity/iptables-scan-multi_ports).
+# Bảng crowdsec của bouncer có priority -10 nên IP đã bị ban bị chặn trước khi tới đây.
+table inet labfw {
+  chain input {
+    type filter hook input priority 0; policy accept;
+    iif "lo" accept
+    ct state established,related accept
+    tcp dport { 22, 80 } accept
+    ip saddr 10.88.0.30 tcp dport 60601 accept   # Prometheus lấy metrics của bouncer
+    tcp flags & (syn | ack) == syn log group 1 prefix "labfw-drop " drop
+  }
+}
+
+2026-12-08T01:45:22.623201+07:00 web1 kernel: labfw-drop  IN=eth0 OUT= MAC=36:66:3c:ec:75:ac:de:f8:95:96:df:07:08:00 SRC=10.88.0.66 DST=10.88.0.21 LEN=44 TOS=00 PREC=0x00 TTL=41 ID=3144 PROTO=TCP SPT=51741 DPT=49159 SEQ=2671835536 ACK=0 WINDOW=1024 SYN URGP=0 MARK=0x0 
+2026-12-08T01:45:22.623217+07:00 web1 kernel: labfw-drop  IN=eth0 OUT= MAC=36:66:3c:ec:75:ac:de:f8:95:96:df:07:08:00 SRC=10.88.0.66 DST=10.88.0.21 LEN=44 TOS=00 PREC=0x00 TTL=42 ID=7086 PROTO=TCP SPT=51741 DPT=3689 SEQ=2671835536 ACK=0 WINDOW=1024 SYN URGP=0 MARK=0x0 
+2026-12-08T01:45:22.623231+07:00 web1 kernel: labfw-drop  IN=eth0 OUT= MAC=36:66:3c:ec:75:ac:de:f8:95:96:df:07:08:00 SRC=10.88.0.66 DST=10.88.0.21 LEN=44 TOS=00 PREC=0x00 TTL=58 ID=44562 PROTO=TCP SPT=51741 DPT=4449 SEQ=2671835536 ACK=0 WINDOW=1024 SYN URGP=0 MARK=0x0 
+2026-12-08T01:45:22.623245+07:00 web1 kernel: labfw-drop  IN=eth0 OUT= MAC=36:66:3c:ec:75:ac:de:f8:95:96:df:07:08:00 SRC=10.88.0.66 DST=10.88.0.21 LEN=44 TOS=00 PREC=0x00 TTL=42 ID=27909 PROTO=TCP SPT=51741 DPT=5859 SEQ=2671835536 ACK=0 WINDOW=1024 SYN URGP=0 MARK=0x0 
+2026-12-08T01:45:22.623259+07:00 web1 kernel: labfw-drop  IN=eth0 OUT= MAC=36:66:3c:ec:75:ac:de:f8:95:96:df:07:08:00 SRC=10.88.0.66 DST=10.88.0.21 LEN=44 TOS=00 PREC=0x00 TTL=51 ID=35827 PROTO=TCP SPT=51741 DPT=1053 SEQ=2671835536 ACK=0 WINDOW=1024 SYN URGP=0 MARK=0x0 
+
++------+---------------+-----------------------------------------+---------+----+-----------+---------------------------+----------+
+|  ID  |     value     |                  reason                 | country | as | decisions |         created_at        |   kind   |
++------+---------------+-----------------------------------------+---------+----+-----------+---------------------------+----------+
+| 8306 | Ip:10.88.0.66 | crowdsecurity/iptables-scan-multi_ports |         |    | ban:1     | 2026-12-08T01:45:20+07:00 | crowdsec |
+| 6112 | Ip:10.88.0.66 | crowdsecurity/iptables-scan-multi_ports |         |    | ban:1     | 2026-12-08T01:27:36+07:00 | crowdsec |
+| 6095 | Ip:10.88.0.66 | crowdsecurity/iptables-scan-multi_ports |         |    | ban:1     | 2026-12-08T01:22:43+07:00 | crowdsec |
++------+---------------+-----------------------------------------+---------+----+-----------+---------------------------+----------+

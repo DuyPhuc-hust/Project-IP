@@ -1,0 +1,105 @@
+$ cs cscli alerts list -l 100
++------+---------------+-------------------------------------------------------+---------+----+-----------+---------------------------+----------+
+|  ID  |     value     |                         reason                        | country | as | decisions |         created_at        |   kind   |
++------+---------------+-------------------------------------------------------+---------+----+-----------+---------------------------+----------+
+| 8306 | Ip:10.88.0.66 | crowdsecurity/iptables-scan-multi_ports               |         |    | ban:1     | 2026-12-08T01:45:20+07:00 | crowdsec |
+| 8305 | Ip:10.88.0.66 | crowdsecurity/ssh-bf                                  |         |    | ban:1     | 2026-12-08T01:42:43+07:00 | crowdsec |
+| 8304 | Ip:10.88.0.66 | crowdsecurity/ssh-slow-bf                             |         |    | ban:1     | 2026-12-08T01:42:43+07:00 | crowdsec |
+| 8303 | Ip:10.88.0.66 | lab/http-auth-bf                                      |         |    | ban:1     | 2026-12-08T01:41:02+07:00 | crowdsec |
+| 8302 | Ip:10.88.0.66 | crowdsecurity/http-generic-bf                         |         |    | ban:1     | 2026-12-08T01:41:02+07:00 | crowdsec |
+| 8301 | Ip:10.88.0.66 | anomaly score block: lfi: 5, anomaly: 5,              |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8300 | Ip:10.88.0.66 | crowdsecurity/CVE-2017-9841                           |         |    | ban:1     | 2026-12-08T01:38:51+07:00 | crowdsec |
+| 8299 | Ip:10.88.0.66 | Enabling body inspection                              |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8298 | Ip:10.88.0.66 | crowdsecurity/apache_log4j2_cve-2021-44228            |         |    | ban:1     | 2026-12-08T01:38:51+07:00 | crowdsec |
+| 8297 | Ip:10.88.0.66 | anomaly score block: rce: 5, anomaly: 5,              |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8296 | Ip:10.88.0.66 | anomaly score block: lfi: 10, rce: 20, anomaly: 30,   |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8295 | Ip:10.88.0.66 | crowdsecurity/appsec-native                           |         |    | ban:1     | 2026-12-08T01:38:51+07:00 | crowdsec |
+| 8294 | Ip:10.88.0.66 | anomaly score block: lfi: 40, rce: 10, anomaly: 50,   |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8293 | Ip:10.88.0.66 | anomaly score block: xss: 50, anomaly: 50,            |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8292 | Ip:10.88.0.66 | anomaly score block: sql_injection: 40, anomaly: 40,  |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8291 | Ip:10.88.0.66 | anomaly score block: sql_injection: 10, anomaly: 10,  |         |    |           | 2026-12-08T01:38:51+07:00 | waf      |
+| 8290 |  (4 Ips)      | import /blocklists/shared-blocklist.txt: 4 IPs        |         |    | ban:4     | 2026-12-08T01:37:17+07:00 | cscli    |
+| 8289 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8288 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8287 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8286 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8285 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8284 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8283 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8282 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8281 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8280 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8279 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8278 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8277 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8276 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8275 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8274 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8273 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8272 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8271 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8270 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8269 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8268 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8267 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8266 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8265 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8264 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8263 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8262 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8261 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8260 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8259 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8258 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8257 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8256 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8255 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8254 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8253 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8252 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8251 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8250 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8249 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8248 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8247 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8246 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8245 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8244 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8243 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8242 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8241 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8240 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8239 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8238 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8237 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8236 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8235 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8234 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8233 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8232 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8231 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8230 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8229 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8228 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8227 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8226 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8225 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8224 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8223 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8222 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8221 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8220 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8219 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8218 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8217 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8216 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8215 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8214 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8213 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8212 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8211 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8210 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8209 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8208 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
+| 8207 | Ip:10.88.0.66 | anomaly score block: anomaly: 5,                      |         |    |           | 2026-12-08T01:37:04+07:00 | waf      |
++------+---------------+-------------------------------------------------------+---------+----+-----------+---------------------------+----------+

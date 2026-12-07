@@ -1,0 +1,10 @@
+$ cs cscli decisions list
++-------+--------------+-----------------+------------------+--------+---------+----+--------+------------+----------+
+|   ID  |    Source    |   Scope:Value   |      Reason      | Action | Country | AS | Events | expiration | Alert ID |
++-------+--------------+-----------------+------------------+--------+---------+----+--------+------------+----------+
+| 30293 | cscli-import | Ip:10.88.0.77   | shared-blocklist | ban    |         |    | 4      | -10m9s     | 8290     |
+| 30294 | cscli-import | Ip:203.0.113.10 | shared-blocklist | ban    |         |    | 4      | 23h49m29s  | 8290     |
+| 30295 | cscli-import | Ip:203.0.113.11 | shared-blocklist | ban    |         |    | 4      | 23h49m29s  | 8290     |
+| 30296 | cscli-import | Ip:198.51.100.0 | shared-blocklist | ban    |         |    | 4      | 23h49m29s  | 8290     |
++-------+--------------+-----------------+------------------+--------+---------+----+--------+------------+----------+
+24 duplicated entries skipped

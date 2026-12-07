@@ -1,0 +1,38 @@
+$ docker compose exec -T web1 cat /etc/nginx/conf.d/lab.conf
+# TCVN 11930:2017 mục 7.2.1.2(đ) / 7.2.3.2(đ): giới hạn số kết nối đồng thời từ một địa chỉ nguồn
+limit_conn_zone $binary_remote_addr zone=per_ip:10m;
+limit_conn_status 503;
+limit_conn_log_level warn;
+
+# Giới hạn tốc độ riêng cho trang đăng nhập: 2 request/giây mỗi IP, cho dồn tối đa 5 (vượt -> HTTP 429).
+# Làm chậm brute force trong lúc CrowdSec đọc log và ra quyết định chặn (khoảng 1-2 giây).
+limit_req_zone $binary_remote_addr zone=login:10m rate=2r/s;
+limit_req_status 429;
+limit_req_log_level warn;
+
+server {
+    listen 80 default_server;
+    server_name _;
+    root /var/www/html;
+    index index.html;
+
+    # Tối đa 30 kết nối đồng thời từ mỗi IP (vượt quá -> HTTP 503)
+    limit_conn per_ip 30;
+
+    # Định dạng "combined" mặc định -> parser crowdsecurity/nginx-logs hiểu được
+    access_log /var/log/lab/nginx-access.log combined;
+    error_log  /var/log/lab/nginx-error.log warn;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Trang quản trị có đăng nhập (HTTP Basic Auth): sai mật khẩu -> 401 trong access log
+    # -> scenario lab/http-auth-bf phát hiện brute force đăng nhập web
+    location /admin/ {
+        auth_basic           "Khu vuc quan tri";
+        auth_basic_user_file /etc/nginx/htpasswd;
+        limit_req            zone=login burst=5 nodelay;
+        try_files $uri $uri/ =404;
+    }
+}

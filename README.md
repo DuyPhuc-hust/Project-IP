@@ -34,7 +34,7 @@ Lab dựng hoàn toàn bằng `docker compose`. Mạng tấn công là mạng Do
 | Thành phần | Vai trò |
 |---|---|
 | `crowdsec` | Agent (đọc log → parser → scenario) + Local API (lưu alert/decision) + **AppSec** (WAF, cổng 7422, 219 luật OWASP CRS + virtual patching). Kết nối Central API để nhận blocklist cộng đồng. Xuất alert ra file JSON cho SIEM. |
-| `web1`, `web2` | Máy chủ được bảo vệ: OpenSSH, Nginx, rsyslog. Log ghi ra volume chia sẻ cho CrowdSec. Mỗi máy chạy **firewall bouncer (nftables, L3)** và **nginx bouncer (Lua, L7)**, nginx bouncer gửi từng request sang **AppSec (WAF)**. |
+| `web1`, `web2` | Máy chủ được bảo vệ: OpenSSH, Nginx, rsyslog; tường lửa nftables `labfw` chỉ mở cổng 22/80, gói SYN tới cổng khác bị drop và ghi log (ulogd2) để phát hiện quét cổng. Log ghi ra volume chia sẻ cho CrowdSec. Mỗi máy chạy **firewall bouncer (nftables, L3)** và **nginx bouncer (Lua, L7)**, nginx bouncer gửi từng request sang **AppSec (WAF)**. |
 | `web2` (thêm) | Bật `HARDEN=1`: **`pam_faillock`** khóa tài khoản sau 5 lần sai (TCVN 7.2.2.1đ) và **`AllowUsers admin@10.88.0.5`** chỉ cho quản trị SSH từ máy admin (7.2.2.2d). web1 không bật để giữ kịch bản 1a (không bảo vệ thì đoán ra mật khẩu). |
 | `web3` | Máy **đối chứng** cùng image nhưng chỉ dùng **Fail2ban** (jail sshd), không kết nối CrowdSec. Dùng để so sánh thực đo. |
 | `attacker` | Máy tấn công: brute force SSH (sshpass song song, hoặc hydra với `TOOL=hydra`), nmap, curl. |
@@ -57,13 +57,13 @@ git clone <repo> && cd crowdsec-lab
 
 Grafana chạy ở http://127.0.0.1:3000 (user `admin`, mật khẩu là `GRAFANA_PASSWORD` trong `.env`), dashboard **CrowdSec Lab**.
 
-Kiểm thử tự động toàn bộ kịch bản (24 bước, khoảng 15 phút): `./scripts/selftest.sh`.
+Kiểm thử tự động toàn bộ kịch bản (26 bước, khoảng 17 phút): `./scripts/selftest.sh`.
 
 Dọn dẹp: `./scripts/lab.sh down -v`.
 
 ## 3. Kịch bản demo
 
-Chạy cả chuỗi demo theo đúng thứ tự quay video: `./scripts/demo.sh` (Enter để sang cảnh tiếp theo) hoặc `AUTO=1 ./scripts/demo.sh` (tự chạy, khoảng 12 phút).
+Demo để quay video (≤ 10 phút, 11 cảnh, không phải chờ blackhole): `./scripts/demo-video.sh` (Enter để sang cảnh tiếp theo). Bản đầy đủ có chờ blackhole: `./scripts/demo.sh` (khoảng 15 phút). Thêm `AUTO=1` để tự chạy.
 
 Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các kịch bản nên chạy `./scripts/lab.sh reset` để gỡ chặn.
 
@@ -83,6 +83,7 @@ Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các k�
 | 11 | Xuất alert cho SIEM (Wazuh) | `notify` | Mỗi alert là 1 dòng JSON trong `alerts.json` |
 | 12 | **Brute force đăng nhập web** (HTTP Basic Auth `/admin/`) | `attack webbf web1` | nginx `limit_req` (2 req/s) làm chậm, khoảng 10 lần sai thì `lab/http-auth-bf` + `http-generic-bf` chặn IP; không tìm ra mật khẩu |
 | 13 | **Khóa tài khoản + giới hạn địa chỉ quản trị** (web2) | `harden` | 5 lần sai rải qua 2 IP thì `pam_faillock` khóa tài khoản, mật khẩu đúng cũng bị từ chối; attacker có đúng mật khẩu admin vẫn không SSH được |
+| 16 | **Quét cổng TCP SYN** (nmap -sS, không để lại log ứng dụng) | `attack portscan web1` | nftables log gói SYN bị drop → `iptables-scan-multi_ports` chặn IP sau khoảng 3–4s |
 | 14 | **Đo chặn nhầm** | `fp` | Ghi `docs/false-positive-results.md` (duyệt web, tải trang, gõ sai SSH, quét ngưỡng tốc độ) |
 | 15 | **Đo lặp brute force** | `bench 10` | Ghi `docs/bruteforce-stats.md` (trung bình ± độ lệch chuẩn, CrowdSec và Fail2ban) |
 | 8 | Blocklist cộng đồng (CAPI) | `docker compose exec crowdsec cscli capi status` / `cscli decisions list -a --origin CAPI` | Nhận danh sách IP độc hại từ cộng đồng |
@@ -108,7 +109,8 @@ victim/                          Image web1/web2 (sshd, nginx, rsyslog, bouncer)
 attacker/                        Image công cụ tấn công + script + wordlist
 monitoring/                      Prometheus + Grafana (provisioning + dashboard)
 scripts/lab.sh                   Điều khiển lab / chạy từng kịch bản
-scripts/demo.sh                  Chạy cả chuỗi demo theo kịch bản video
+scripts/demo-video.sh            Demo rút gọn để quay video (≤ 10 phút)
+scripts/demo.sh                  Demo đầy đủ (có chờ blackhole)
 scripts/collect-evidence.sh      Thu thập bằng chứng
 scripts/selftest.sh              Kiểm thử tự động toàn bộ kịch bản
 scripts/compare-fail2ban.sh      Đo so sánh CrowdSec và Fail2ban

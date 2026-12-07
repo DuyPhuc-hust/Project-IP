@@ -1,0 +1,8 @@
+$ ./scripts/lab.sh connlimit web1
+
+[1;36m== Giới hạn kết nối đồng thời (nginx limit_conn 30/IP) - chạy từ máy admin để CrowdSec không chặn ==[0m
+--- 20 kết nối đồng thời, 600 request:
+Complete requests:      600
+--- 80 kết nối đồng thời, 600 request:
+Complete requests:      600
+Non-2xx responses:      519

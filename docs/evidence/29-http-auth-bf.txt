@@ -1,0 +1,31 @@
+$ cs sh -c cat /etc/crowdsec/scenarios/lab-http-auth-bf.yaml; echo; cscli alerts list -s lab/http-auth-bf -l 10
+# Scenario tự viết: brute force đăng nhập web (HTTP Basic Auth trả 401).
+# Scenario có sẵn LePresidente/http-generic-401-bf chỉ xét POST; trang /admin/ dùng GET + Basic Auth.
+# Leaky bucket theo IP + đường dẫn: tối đa 5 lần sai dồn dập, rò 1 lần mỗi 10s -> lần sai thứ 6 bị chặn.
+type: leaky
+name: lab/http-auth-bf
+description: "Brute force HTTP Basic Auth (nhiều phản hồi 401 trên cùng đường dẫn)"
+filter: "evt.Meta.log_type == 'http_access-log' && evt.Meta.http_status == '401'"
+groupby: "evt.Meta.source_ip + ' ' + evt.Meta.http_path"
+capacity: 5
+leakspeed: "10s"
+blackhole: 1m
+labels:
+  service: http
+  behavior: "http:bruteforce"
+  classification:
+    - attack.T1110
+  label: "Brute force đăng nhập web (lab)"
+  confidence: 3
+  spoofable: 0
+  remediation: true
+
++------+---------------+------------------+---------+----+-----------+---------------------------+----------+
+|  ID  |     value     |      reason      | country | as | decisions |         created_at        |   kind   |
++------+---------------+------------------+---------+----+-----------+---------------------------+----------+
+| 8303 | Ip:10.88.0.66 | lab/http-auth-bf |         |    | ban:1     | 2026-12-08T01:41:02+07:00 | crowdsec |
+| 6816 | Ip:10.88.0.66 | lab/http-auth-bf |         |    | ban:1     | 2026-12-08T01:28:10+07:00 | crowdsec |
+| 6091 | Ip:10.88.0.66 | lab/http-auth-bf |         |    | ban:1     | 2026-12-07T22:25:44+07:00 | crowdsec |
+| 4525 | Ip:10.88.0.66 | lab/http-auth-bf |         |    | ban:1     | 2026-12-07T21:32:30+07:00 | crowdsec |
+| 4521 | Ip:10.88.0.66 | lab/http-auth-bf |         |    | ban:1     | 2026-12-07T21:31:00+07:00 | crowdsec |
++------+---------------+------------------+---------+----+-----------+---------------------------+----------+

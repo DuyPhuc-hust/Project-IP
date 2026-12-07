@@ -2,6 +2,7 @@
 # type quyết định parser đầu tiên được áp dụng.
 filenames:
   - /var/log/web*/auth.log
+  - /var/log/web*/fw.log      # log tường lửa (gói SYN bị drop) -> phát hiện quét cổng
 labels:
   type: syslog
 ---

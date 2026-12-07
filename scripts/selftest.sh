@@ -98,6 +98,14 @@ echo "$out" | grep -q "attacker2 -> student@web2  mật khẩu 'N3xtGen-Lab#2026
 echo "$out" | grep -q "attacker  -> admin@web2  mật khẩu 'qwerty@123'       : bị từ chối" && ok "AllowUsers: attacker có đúng mật khẩu admin vẫn bị từ chối" || ko "11: AllowUsers không hiệu lực"
 echo "$out" | grep -q "admin     -> admin@web2  mật khẩu 'qwerty@123'       : ĐĂNG NHẬP THÀNH CÔNG" && ok "máy quản trị vẫn đăng nhập được" || ko "11: máy quản trị bị chặn"
 
+step "12. Quét cổng TCP SYN (log tường lửa + iptables-scan-multi_ports)"
+$LAB reset >/dev/null 2>&1
+echo "    (chờ 65s hết blackhole)"; sleep 65
+$LAB attack portscan web1 >/dev/null 2>&1
+sleep 3
+cs cscli alerts list -o raw --since 3m | grep -q 'iptables-scan-multi_ports' && ok "phát hiện quét cổng SYN" || ko "12: không phát hiện quét cổng"
+access attacker web1 && ko "12: attacker vẫn vào được sau khi quét cổng" || ok "attacker bị chặn sau khi quét cổng"
+
 $LAB reset >/dev/null 2>&1
 printf '\nKết quả: %d PASS, %d FAIL\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

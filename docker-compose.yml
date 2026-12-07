@@ -40,7 +40,7 @@ services:
     image: busybox:1.36
     command: >
       sh -c 'for d in /logs/web1 /logs/web2; do
-               touch $$d/auth.log $$d/nginx-access.log $$d/nginx-error.log; done;
+               touch $$d/auth.log $$d/nginx-access.log $$d/nginx-error.log $$d/fw.log; done;
              chmod 777 /alerts'
     volumes:
       - web1-logs:/logs/web1
@@ -60,7 +60,7 @@ services:
         crowdsecurity/linux crowdsecurity/sshd crowdsecurity/nginx
         crowdsecurity/base-http-scenarios crowdsecurity/http-cve
         crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
-        crowdsecurity/appsec-crs-inband
+        crowdsecurity/appsec-crs-inband crowdsecurity/iptables
       # Hub whitelist mặc định bỏ qua mọi IP private (10/8, 172.16/12, 192.168/16).
       # Lab dùng IP private nên phải tắt, thay bằng whitelist riêng (lab-whitelist.yaml).
       DISABLE_PARSERS: "crowdsecurity/whitelists"

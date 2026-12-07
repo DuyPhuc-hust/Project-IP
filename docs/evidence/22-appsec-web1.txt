@@ -1,0 +1,11 @@
+$ docker compose exec -T attacker /opt/attack/web-attacks.sh web1
+[*] 01:47:52 Tấn công ứng dụng web http://web1/
+    HTTP 200 | LỌT tới ứng dụng           | Trang chủ (hợp lệ)
+    HTTP 403 | CHẶN bởi WAF                   | SQL injection
+    HTTP 403 | CHẶN bởi WAF                   | SQLi UNION
+    HTTP 403 | CHẶN bởi WAF                   | XSS
+    HTTP 403 | CHẶN bởi WAF                   | Path traversal / LFI
+    HTTP 403 | CHẶN bởi WAF                   | Command injection
+    HTTP 403 | CHẶN bởi WAF                   | Log4Shell (header)
+    HTTP 403 | CHẶN bởi WAF                   | CVE-2017-9841 (phpunit RCE)
+    HTTP 403 | CHẶN bởi WAF                   | Đọc file .env

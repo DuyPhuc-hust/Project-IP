@@ -1,0 +1,37 @@
+$ cs cat /etc/crowdsec/profiles.yaml
+# Profiles: biến Alert (do scenario sinh ra) thành Decision (biện pháp xử lý).
+# Đọc từ trên xuống, profile đầu tiên khớp + on_success: break thì dừng.
+# notifications: gửi alert tới plugin (file JSON -> SIEM). Có thể thêm http (Telegram), xem docs/integration.md
+
+# 1) Giới hạn tốc độ: vượt ngưỡng request -> chặn ngắn hạn 2 phút
+name: lab_rate_limit
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip" && Alert.GetScenario() == "lab/http-flood"
+decisions:
+  - type: ban
+    duration: 2m
+notifications:
+  - file_default
+on_success: break
+---
+# 2) Mặc định cho IP: chặn 15 phút, tái phạm thì tăng dần (15m, 30m, 45m, ...)
+name: default_ip_remediation
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip"
+decisions:
+  - type: ban
+    duration: 15m
+duration_expr: Sprintf('%dm', (GetDecisionsCount(Alert.GetValue()) + 1) * 15)
+notifications:
+  - file_default
+on_success: break
+---
+name: default_range_remediation
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Range"
+decisions:
+  - type: ban
+    duration: 15m
+notifications:
+  - file_default
+on_success: break

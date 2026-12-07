@@ -1,0 +1,13 @@
+# Tường lửa máy chủ (TCVN 6.2.2.4b): chỉ mở dịch vụ cần thiết, gói SYN tới cổng khác bị DROP và ghi log.
+# Log này giúp CrowdSec phát hiện quét cổng (scenario crowdsecurity/iptables-scan-multi_ports).
+# Bảng crowdsec của bouncer có priority -10 nên IP đã bị ban bị chặn trước khi tới đây.
+table inet labfw {
+  chain input {
+    type filter hook input priority 0; policy accept;
+    iif "lo" accept
+    ct state established,related accept
+    tcp dport { 22, 80 } accept
+    ip saddr 10.88.0.30 tcp dport 60601 accept   # Prometheus lấy metrics của bouncer
+    tcp flags & (syn | ack) == syn log group 1 prefix "labfw-drop " drop
+  }
+}

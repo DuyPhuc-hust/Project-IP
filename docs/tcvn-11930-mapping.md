@@ -4,6 +4,8 @@ Nguồn: TCVN 11930:2017 *Công nghệ thông tin – Các kỹ thuật an toàn
 
 Bằng chứng: chạy `./scripts/lab.sh evidence` (file lưu trong `evidence/<thời gian>/`), kèm ảnh chụp terminal và Grafana. Cột "Mức" đánh giá trung thực: **Đ** = đáp ứng, **MP** = đáp ứng một phần, **K** = không đáp ứng / ngoài phạm vi CrowdSec.
 
+Các file bằng chứng (`NN-*.txt`) nằm trong [`docs/evidence/`](evidence/README.md), thu thập bằng `./scripts/lab.sh evidence`.
+
 ## 1. Bảo đảm an toàn mạng (6.2.1 / 7.2.1)
 
 | Mục | Yêu cầu (trích) | Cấu hình trong lab | Bằng chứng | Mức |
@@ -28,7 +30,7 @@ Bằng chứng: chạy `./scripts/lab.sh evidence` (file lưu trong `evidence/<t
 | 7.2.2.2(d) | "**Giới hạn địa chỉ mạng** được phép truy cập, quản trị máy chủ từ xa" | web2: `AllowUsers admin@10.88.0.5 student` (sinh trong `victim/entrypoint.sh`): tài khoản quản trị chỉ SSH được từ máy quản trị | `lab.sh harden`: attacker có đúng mật khẩu `admin` vẫn bị từ chối, máy admin đăng nhập được; `28-sshd-harden-web2.txt` | Đ (ở mức máy chủ; mức mạng cần firewall biên) |
 | 6.2.2.3(a) | Ghi nhật ký: "Thông tin kết nối mạng tới máy chủ (Firewall log); **Thông tin đăng nhập vào máy chủ**; Lỗi phát sinh…" | rsyslog ghi `auth.log`; nginx access/error log; CrowdSec đọc tập trung (`crowdsec/acquis.yaml`) | `16-authlog-web1.txt`, `17-nginx-web1.txt`, `12-metrics.txt` | Đ (đăng nhập, lỗi); MP (firewall log) |
 | 6.2.2.3(c) / 7.2.2.3(d),(đ) | Lưu nhật ký "tối thiểu là **01 tháng**" (CĐ2) / "Quản lý và lưu trữ **tập trung**… tối thiểu **03 tháng**" (CĐ3) | Alert/decision: tập trung, 90 ngày. Log gốc: nằm trong docker volume | `config.yaml.local`, `05`/`09-*.txt` | MP |
-| 6.2.2.4(b), 7.2.2.4(b) | "Sử dụng **tường lửa của hệ điều hành** và hệ thống để cấm các truy cập trái phép tới máy chủ" | Firewall bouncer quản lý bảng `ip crowdsec` của nftables trên từng máy chủ | `lab.sh nft web1` (set `crowdsec-blacklists-crowdsec`, rule `drop`) | Đ |
+| 6.2.2.4(b), 7.2.2.4(b) | "Sử dụng **tường lửa của hệ điều hành** và hệ thống để cấm các truy cập trái phép tới máy chủ" | Firewall bouncer quản lý bảng `ip crowdsec` của nftables trên từng máy chủ; bảng `inet labfw` (`victim/labfw.nft`) chỉ mở cổng 22/80, drop và ghi log gói tới cổng khác | `lab.sh nft web1` (set `crowdsec-blacklists-crowdsec`, rule `drop`) | Đ |
 
 ## 3. Bảo đảm an toàn ứng dụng (6.2.3 / 7.2.3)
 

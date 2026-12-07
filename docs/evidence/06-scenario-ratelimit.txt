@@ -1,0 +1,21 @@
+$ cs cat /etc/crowdsec/scenarios/lab-http-flood.yaml
+# Scenario tự viết: giới hạn tốc độ HTTP theo IP (leaky bucket).
+# Mỗi IP có 1 "xô" chứa tối đa 100 request, rò 10 request/giây.
+# => cho phép burst 100 request, tốc độ duy trì <= 10 req/s. Vượt quá -> tràn xô -> alert.
+type: leaky
+name: lab/http-flood
+description: "Lab: IP gửi quá nhiều HTTP request (rate limit 10 req/s, burst 100)"
+filter: "evt.Meta.log_type == 'http_access-log'"
+groupby: evt.Meta.source_ip
+capacity: 100
+leakspeed: 100ms
+blackhole: 1m
+labels:
+  service: http
+  confidence: 2
+  spoofable: 0
+  classification:
+    - attack.T1498
+  behavior: "http:dos"
+  label: "HTTP flood / rate limit"
+  remediation: true

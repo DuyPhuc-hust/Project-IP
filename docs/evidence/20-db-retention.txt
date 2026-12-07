@@ -1,0 +1,8 @@
+$ cs cscli config show --key Config.DbConfig.Flush
+&csconfig.FlushDBCfg{
+  MaxItems: &100000,
+  MaxAge: 7776000000000000,
+  BouncersGC: nil,
+  AgentsGC: nil,
+  MetricsMaxAge: 0,
+}

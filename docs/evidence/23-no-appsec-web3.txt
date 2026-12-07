@@ -1,0 +1,11 @@
+$ docker compose exec -T attacker /opt/attack/web-attacks.sh web3
+[*] 01:47:52 Tấn công ứng dụng web http://web3/
+    HTTP 200 | LỌT tới ứng dụng           | Trang chủ (hợp lệ)
+    HTTP 200 | LỌT tới ứng dụng           | SQL injection
+    HTTP 200 | LỌT tới ứng dụng           | SQLi UNION
+    HTTP 200 | LỌT tới ứng dụng           | XSS
+    HTTP 200 | LỌT tới ứng dụng           | Path traversal / LFI
+    HTTP 200 | LỌT tới ứng dụng           | Command injection
+    HTTP 200 | LỌT tới ứng dụng           | Log4Shell (header)
+    HTTP 404 | LỌT tới ứng dụng           | CVE-2017-9841 (phpunit RCE)
+    HTTP 404 | LỌT tới ứng dụng           | Đọc file .env
