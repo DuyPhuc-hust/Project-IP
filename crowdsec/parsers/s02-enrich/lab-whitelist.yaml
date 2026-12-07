@@ -1,0 +1,11 @@
+# Whitelist của lab: thay cho crowdsecurity/whitelists (đã tắt vì nó bỏ qua mọi IP private).
+name: lab/whitelist
+description: "Không bao giờ chặn máy quản trị và hạ tầng lab"
+whitelist:
+  reason: "lab infrastructure / admin workstation"
+  ip:
+    - "127.0.0.1"
+    - "10.88.0.5"    # admin
+    - "10.88.0.10"   # crowdsec
+    - "10.88.0.30"   # prometheus
+    - "10.88.0.31"   # grafana

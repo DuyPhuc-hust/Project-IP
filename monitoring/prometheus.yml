@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: crowdsec
+    static_configs:
+      - targets: ["10.88.0.10:6060"]
+        labels: {instance: crowdsec}
+  - job_name: firewall-bouncer
+    static_configs:
+      - targets: ["10.88.0.21:60601"]
+        labels: {instance: web1}
+      - targets: ["10.88.0.22:60601"]
+        labels: {instance: web2}

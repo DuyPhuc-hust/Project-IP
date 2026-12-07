@@ -1,0 +1,6 @@
+# Ghi đè (merge) lên /etc/crowdsec/config.yaml.
+# Giữ alert/decision trong CSDL 90 ngày (mặc định ~7 ngày) để đáp ứng yêu cầu lưu nhật ký.
+db_config:
+  flush:
+    max_items: 100000
+    max_age: 90d

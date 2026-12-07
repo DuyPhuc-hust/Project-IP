@@ -1,0 +1,12 @@
+# Nguồn log CrowdSec đọc (Acquisition). Log của web1/web2 được chia sẻ qua docker volume.
+# type quyết định parser đầu tiên được áp dụng.
+filenames:
+  - /var/log/web*/auth.log
+labels:
+  type: syslog
+---
+filenames:
+  - /var/log/web*/nginx-access.log
+  - /var/log/web*/nginx-error.log
+labels:
+  type: nginx

@@ -1,0 +1,171 @@
+# CrowdSec lab - chống dò quét, brute force, giới hạn tốc độ, chia sẻ blocklist
+#
+#   uplink (có Internet)      lab 10.88.0.0/24 (internal: true, CÔ LẬP)
+#   ┌──────────┐            ┌──────────────────────────────────────────────┐
+#   │ crowdsec │────────────│ .10 crowdsec (LAPI + agent)                  │
+#   │ grafana  │            │ .21 web1  (sshd + nginx + firewall bouncer)  │
+#   └──────────┘            │ .22 web2  (sshd + nginx + firewall bouncer)  │
+#                           │ .66 attacker   .77 attacker2   .5 admin      │
+#                           │ .30 prometheus .31 grafana                   │
+#                           └──────────────────────────────────────────────┘
+name: crowdsec-lab
+
+x-victim: &victim
+  build: ./victim
+  image: crowdsec-lab/victim
+  cap_add: [NET_ADMIN, NET_RAW]
+  restart: unless-stopped
+  depends_on:
+    crowdsec:
+      condition: service_healthy
+  environment: &victim-env
+    LAPI_URL: http://10.88.0.10:8080/
+    TZ: Asia/Ho_Chi_Minh
+
+x-tools: &tools
+  build: ./attacker
+  image: crowdsec-lab/tools
+  command: ["sleep", "infinity"]
+  init: true
+  restart: unless-stopped
+  volumes:
+    - ./attacker/scripts:/opt/attack:ro
+
+services:
+  # Tạo sẵn file log trong volume: CrowdSec chỉ theo dõi file đã tồn tại lúc khởi động
+  log-init:
+    image: busybox:1.36
+    command: >
+      sh -c 'for d in /logs/web1 /logs/web2; do
+               touch $$d/auth.log $$d/nginx-access.log $$d/nginx-error.log; done'
+    volumes:
+      - web1-logs:/logs/web1
+      - web2-logs:/logs/web2
+    network_mode: none
+
+  crowdsec:
+    image: crowdsecurity/crowdsec:${CROWDSEC_VERSION:-latest}
+    hostname: crowdsec
+    restart: unless-stopped
+    depends_on:
+      log-init:
+        condition: service_completed_successfully
+    environment:
+      COLLECTIONS: "crowdsecurity/linux crowdsecurity/sshd crowdsecurity/nginx crowdsecurity/base-http-scenarios crowdsecurity/http-cve"
+      # Hub whitelist mặc định bỏ qua mọi IP private (10/8, 172.16/12, 192.168/16).
+      # Lab dùng IP private nên phải tắt, thay bằng whitelist riêng (lab-whitelist.yaml).
+      DISABLE_PARSERS: "crowdsecurity/whitelists"
+      # Đăng ký trước API key cho bouncer của web1/web2
+      BOUNCER_KEY_web1: ${BOUNCER_KEY_WEB1:?run ./scripts/lab.sh up}
+      BOUNCER_KEY_web2: ${BOUNCER_KEY_WEB2:?run ./scripts/lab.sh up}
+      # Đặt "true" để không kết nối Central API (không nhận/gửi blocklist cộng đồng)
+      DISABLE_ONLINE_API: ${DISABLE_ONLINE_API:-false}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - cs-config:/etc/crowdsec
+      - cs-data:/var/lib/crowdsec/data
+      - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
+      - ./crowdsec/config.yaml.local:/etc/crowdsec/config.yaml.local:ro
+      - ./crowdsec/scenarios/lab-http-flood.yaml:/etc/crowdsec/scenarios/lab-http-flood.yaml:ro
+      - ./crowdsec/parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
+      - ./crowdsec/blocklists:/blocklists:ro
+      - web1-logs:/var/log/web1:ro
+      - web2-logs:/var/log/web2:ro
+    networks:
+      lab:
+        ipv4_address: 10.88.0.10
+      uplink: {}
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+  web1:
+    <<: *victim
+    hostname: web1
+    environment:
+      <<: *victim-env
+      BOUNCER_KEY: ${BOUNCER_KEY_WEB1}
+    volumes:
+      - web1-logs:/var/log/lab
+    networks:
+      lab:
+        ipv4_address: 10.88.0.21
+
+  web2:
+    <<: *victim
+    hostname: web2
+    environment:
+      <<: *victim-env
+      BOUNCER_KEY: ${BOUNCER_KEY_WEB2}
+    volumes:
+      - web2-logs:/var/log/lab
+    networks:
+      lab:
+        ipv4_address: 10.88.0.22
+
+  attacker:
+    <<: *tools
+    hostname: attacker
+    networks:
+      lab:
+        ipv4_address: 10.88.0.66
+
+  # IP này nằm trong blocklist chia sẻ (crowdsec/blocklists) -> bị chặn trước khi tấn công
+  attacker2:
+    <<: *tools
+    hostname: attacker2
+    networks:
+      lab:
+        ipv4_address: 10.88.0.77
+
+  # Máy quản trị nằm trong whitelist -> không bao giờ bị chặn
+  admin:
+    <<: *tools
+    hostname: admin
+    networks:
+      lab:
+        ipv4_address: 10.88.0.5
+
+  prometheus:
+    image: prom/prometheus:${PROMETHEUS_VERSION:-latest}
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      lab:
+        ipv4_address: 10.88.0.30
+
+  grafana:
+    image: grafana/grafana:${GRAFANA_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/crowdsec-lab.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      lab:
+        ipv4_address: 10.88.0.31
+      uplink: {}
+
+volumes:
+  cs-config:
+  cs-data:
+  web1-logs:
+  web2-logs:
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.88.0.0/24
+  uplink: {}

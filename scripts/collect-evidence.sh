@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Thu thập bằng chứng (log, cấu hình, trạng thái) phục vụ bảng đối chiếu TCVN 11930:2017.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+OUT="evidence/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$OUT"
+run() { local f=$1; shift; echo "\$ $*" > "$OUT/$f"; "$@" >> "$OUT/$f" 2>&1; echo "  -> $OUT/$f"; }
+cs() { docker compose exec -T crowdsec "$@"; }
+
+echo "[*] Thu thập bằng chứng vào $OUT"
+run 01-version.txt          cs cscli version
+run 02-hub.txt              cs cscli hub list
+run 03-acquisition.txt      cs cat /etc/crowdsec/acquis.yaml
+run 04-profiles.txt         cs cat /etc/crowdsec/profiles.yaml
+run 05-whitelist.txt        cs cat /etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml
+run 06-scenario-ratelimit.txt cs cat /etc/crowdsec/scenarios/lab-http-flood.yaml
+run 07-bouncers.txt         cs cscli bouncers list
+run 08-machines.txt         cs cscli machines list
+run 09-alerts.txt           cs cscli alerts list -l 100
+run 10-decisions.txt        cs cscli decisions list
+run 11-decisions-all.txt    cs sh -c 'cscli decisions list -a -o raw | head -n 30; echo ...; echo "Tổng (kể cả CAPI): $(cscli decisions list -a -o raw | tail -n +2 | wc -l)"'
+run 12-metrics.txt          cs cscli metrics
+run 13-capi.txt             cs cscli capi status
+run 14-nft-web1.txt         docker compose exec -T web1 nft list table ip crowdsec
+run 15-nft-web2.txt         docker compose exec -T web2 nft list table ip crowdsec
+run 16-authlog-web1.txt     docker compose exec -T web1 tail -n 200 /var/log/lab/auth.log
+run 17-nginx-web1.txt       docker compose exec -T web1 tail -n 200 /var/log/lab/nginx-access.log
+run 18-bouncer-log-web1.txt docker compose exec -T web1 tail -n 100 /var/log/crowdsec-firewall-bouncer.log
+run 19-crowdsec-log.txt     docker compose logs --no-color --tail 300 crowdsec
+echo "[*] Xong."
