@@ -70,6 +70,13 @@ run $LAB attack scan web2
 docker compose exec -T crowdsec cscli alerts list --since 2m -l 12
 pause 6
 
+scene "KB10 - Brute force đăng nhập web (/admin/, HTTP Basic Auth)" "nginx limit_req làm chậm (429) + scenario tự viết lab/http-auth-bf chặn IP"
+$LAB reset >/dev/null 2>&1
+wait_bh 65
+run $LAB attack webbf web1 20
+docker compose exec -T crowdsec cscli alerts list --since 1m -l 6
+pause 6
+
 scene "KB5-6 - Blocklist chia sẻ + whitelist" "attacker2 nằm trong blocklist -> bị chặn trước khi tấn công; admin trong whitelist"
 $LAB reset >/dev/null 2>&1
 run $LAB blocklist
@@ -85,6 +92,12 @@ run $LAB f2b
 run $LAB check attacker
 run cat docs/comparison-results.md
 pause 8
+
+scene "TCVN bổ sung trên web2: khóa tài khoản + giới hạn địa chỉ quản trị" "pam_faillock đếm theo TÀI KHOẢN (bù cho CrowdSec đếm theo IP); AllowUsers admin@10.88.0.5"
+$LAB reset >/dev/null 2>&1
+wait_bh 65
+run $LAB harden
+pause 6
 
 scene "Giám sát và tích hợp SIEM" "Grafana: http://127.0.0.1:3000 - alert xuất JSON cho Wazuh"
 run $LAB notify 8

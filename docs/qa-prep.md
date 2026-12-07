@@ -52,7 +52,7 @@ Cả hai bouncer đều kéo decision từ *cùng một* LAPI. Decision gắn v�
 Phát hiện nhưng không chặn. Dùng để thử ngưỡng trên hệ thống thật trước khi bật chặn. Lab dùng nó để tạo trạng thái "chưa bảo vệ" (KB1a: tìm ra mật khẩu ở lần thử #45).
 
 **16. Vì sao kẻ tấn công vẫn thử được khoảng 8 lần trước khi bị chặn?**
-`ssh-bf` cần khoảng hơn 5 lần sai để tràn xô; cộng thêm độ trễ ghi log, đọc log và chu kỳ kéo decision của bouncer (2s); 4 luồng song song nên trong thời gian đó vẫn có thêm vài lần thử.
+Xô `ssh-bf` chứa 5 sự kiện, nhưng mỗi lần SSH sai sinh **3 dòng log** (pam_unix, Failed password, Connection closed), nên chỉ khoảng 2 lần sai là tràn. Số lần lọt qua lớn hơn vì độ trễ ghi log, đọc log, chu kỳ kéo decision của bouncer (2s), và 4 luồng song song vẫn tiếp tục thử trong thời gian đó. Thống kê nhiều lần đo: `docs/bruteforce-stats.md`.
 
 **17. Vì sao không dùng hydra mà tự viết script brute force?**
 Hydra chạy nhiều luồng với ssh đôi khi bỏ sót lần thử (đo được: 79 lần thử nhưng không trúng mật khẩu ở vị trí 45), làm demo không ổn định. Script sshpass đảm bảo mỗi mật khẩu được thử đúng một lần. Hydra vẫn dùng được với `TOOL=hydra`.
@@ -82,3 +82,18 @@ Bouncer giữ decision đã có (nftables set có timeout) nhưng không nhận 
 
 **25. Muốn triển khai thật cho công ty thì cần thay đổi gì so với lab?**
 Bật lại whitelist mặc định (hoặc chỉnh cho mạng nội bộ); bật TLS cho LAPI; dùng PostgreSQL; đăng ký Console; chỉnh ngưỡng theo baseline; tắt đăng nhập SSH bằng mật khẩu; tích hợp SIEM và gửi thông báo; giữ `update_frequency` mặc định (10s) hoặc dùng stream mode.
+
+## D. Phần bổ sung (faillock, brute force web, chặn nhầm)
+
+**26. CrowdSec đã chặn brute force rồi, sao còn cần `pam_faillock`?**
+CrowdSec đếm theo **IP**, faillock đếm theo **tài khoản**. Kẻ tấn công đi chậm và luân phiên IP (mỗi IP 1 lần thử / 25s) thì không IP nào vượt ngưỡng `ssh-bf`, nhưng tài khoản vẫn bị khóa sau 5 lần sai. TCVN 7.2.2.1(đ) cũng yêu cầu vô hiệu hóa tài khoản. *Minh họa: `./scripts/lab.sh harden`.* Mặt trái: kẻ tấn công có thể cố tình khóa tài khoản người khác.
+
+**27. Vì sao chỉ bật faillock và AllowUsers trên web2?**
+Để giữ web1 làm kịch bản đối chứng "chỉ có CrowdSec" (KB1a cần tìm ra được mật khẩu khi ở simulation mode). Khi triển khai thật thì bật trên mọi máy.
+
+**28. Brute force web được chặn thế nào? Sao cần thêm `limit_req`?**
+nginx trả 401 khi sai mật khẩu, scenario tự viết `lab/http-auth-bf` đếm 401 theo IP và đường dẫn. Nhưng script gửi hàng trăm request/giây, nhanh hơn thời gian CrowdSec phản ứng (1–2s), nên phải có `limit_req` (2 req/s) để làm chậm. Kết hợp hai lớp thì kẻ tấn công chỉ thử được khoảng 10 mật khẩu.
+
+**29. Có đo chặn nhầm không?**
+Có, máy `user` (không whitelist) giả lập người dùng thật: duyệt web, tải trang nhiều tài nguyên, gõ sai mật khẩu SSH, và quét ngưỡng tốc độ để so với công thức leaky bucket 100/(R−10). Kết quả trong `docs/false-positive-results.md`.
+

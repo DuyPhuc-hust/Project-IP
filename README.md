@@ -20,11 +20,12 @@ Lab dựng hoàn toàn bằng `docker compose`. Mạng tấn công là mạng Do
  │ web1 .21 / web2 .22│ │ firewall +    │ └────────────┘
  │ sshd + nginx       │ │ nginx/AppSec  │
  │ rsyslog → log      │ │ bouncer       │  (bouncer chạy trong web1/web2)
+ │ web2: + faillock, AllowUsers
  │ web3 .23: Fail2ban (đối chứng)
  └─▲──────────────────┘ └───────────────┘
    │ tấn công                    lab 10.88.0.0/24 (internal)
  ┌─┴───────────┐ ┌─────────────┐ ┌──────────┐
- │ attacker .66│ │attacker2 .77│ │ admin .5 │
+ │ attacker .66│ │attacker2 .77│ │ admin .5 │  user .44 (đo chặn nhầm)
  │ hydra, nmap │ │(trong       │ │(whitelist│
  └─────────────┘ │ blocklist)  │ └──────────┘
                  └─────────────┘
@@ -34,10 +35,12 @@ Lab dựng hoàn toàn bằng `docker compose`. Mạng tấn công là mạng Do
 |---|---|
 | `crowdsec` | Agent (đọc log → parser → scenario) + Local API (lưu alert/decision) + **AppSec** (WAF, cổng 7422, 219 luật OWASP CRS + virtual patching). Kết nối Central API để nhận blocklist cộng đồng. Xuất alert ra file JSON cho SIEM. |
 | `web1`, `web2` | Máy chủ được bảo vệ: OpenSSH, Nginx, rsyslog. Log ghi ra volume chia sẻ cho CrowdSec. Mỗi máy chạy **firewall bouncer (nftables, L3)** và **nginx bouncer (Lua, L7)**, nginx bouncer gửi từng request sang **AppSec (WAF)**. |
+| `web2` (thêm) | Bật `HARDEN=1`: **`pam_faillock`** khóa tài khoản sau 5 lần sai (TCVN 7.2.2.1đ) và **`AllowUsers admin@10.88.0.5`** chỉ cho quản trị SSH từ máy admin (7.2.2.2d). web1 không bật để giữ kịch bản 1a (không bảo vệ thì đoán ra mật khẩu). |
 | `web3` | Máy **đối chứng** cùng image nhưng chỉ dùng **Fail2ban** (jail sshd), không kết nối CrowdSec. Dùng để so sánh thực đo. |
 | `attacker` | Máy tấn công: brute force SSH (sshpass song song, hoặc hydra với `TOOL=hydra`), nmap, curl. |
 | `attacker2` | IP có sẵn trong blocklist chia sẻ, dùng để chứng minh chặn chủ động. |
 | `admin` | Máy quản trị nằm trong whitelist, không bao giờ bị chặn. |
+| `user` | Người dùng hợp lệ **không** nằm trong whitelist (10.88.0.44), dùng để đo chặn nhầm. |
 | `prometheus`, `grafana` | Thu thập metric của CrowdSec và bouncer, hiển thị dashboard. |
 
 Luồng xử lý: **log → acquisition → parser (s00 raw, s01 parse, s02 enrich/whitelist) → scenario (leaky bucket) → alert → profile → decision → bouncer kéo decision từ LAPI → nftables set → DROP**.
@@ -54,7 +57,7 @@ git clone <repo> && cd crowdsec-lab
 
 Grafana chạy ở http://127.0.0.1:3000 (user `admin`, mật khẩu là `GRAFANA_PASSWORD` trong `.env`), dashboard **CrowdSec Lab**.
 
-Kiểm thử tự động toàn bộ kịch bản (khoảng 8 phút): `./scripts/selftest.sh`.
+Kiểm thử tự động toàn bộ kịch bản (24 bước, khoảng 15 phút): `./scripts/selftest.sh`.
 
 Dọn dẹp: `./scripts/lab.sh down -v`.
 
@@ -78,6 +81,10 @@ Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các k�
 | 9 | **WAF inline (AppSec)** | `attack web web1` rồi `attack web web3` | web1: 8/8 payload SQLi/XSS/LFI/RCE/Log4Shell/CVE bị **403 ngay request đầu**; web3: lọt hết |
 | 10 | **So sánh với Fail2ban** | `compare` | Ghi bảng số liệu vào `docs/comparison-results.md` |
 | 11 | Xuất alert cho SIEM (Wazuh) | `notify` | Mỗi alert là 1 dòng JSON trong `alerts.json` |
+| 12 | **Brute force đăng nhập web** (HTTP Basic Auth `/admin/`) | `attack webbf web1` | nginx `limit_req` (2 req/s) làm chậm, khoảng 10 lần sai thì `lab/http-auth-bf` + `http-generic-bf` chặn IP; không tìm ra mật khẩu |
+| 13 | **Khóa tài khoản + giới hạn địa chỉ quản trị** (web2) | `harden` | 5 lần sai rải qua 2 IP thì `pam_faillock` khóa tài khoản, mật khẩu đúng cũng bị từ chối; attacker có đúng mật khẩu admin vẫn không SSH được |
+| 14 | **Đo chặn nhầm** | `fp` | Ghi `docs/false-positive-results.md` (duyệt web, tải trang, gõ sai SSH, quét ngưỡng tốc độ) |
+| 15 | **Đo lặp brute force** | `bench 10` | Ghi `docs/bruteforce-stats.md` (trung bình ± độ lệch chuẩn, CrowdSec và Fail2ban) |
 | 8 | Blocklist cộng đồng (CAPI) | `docker compose exec crowdsec cscli capi status` / `cscli decisions list -a --origin CAPI` | Nhận danh sách IP độc hại từ cộng đồng |
 
 Kiểm tra nhanh: `./scripts/lab.sh check` (attacker/attacker2/admin → web1/web2), `./scripts/lab.sh nft web1` (xem nftables set), `./scripts/lab.sh alerts`, `./scripts/lab.sh decisions`.
@@ -94,6 +101,7 @@ crowdsec/config.yaml.local       Lưu alert/decision 90 ngày
 crowdsec/acquis.d/appsec.yaml    Bật AppSec (WAF) trên cổng 7422
 crowdsec/notifications/file.yaml Xuất alert ra JSON cho SIEM
 crowdsec/scenarios/lab-http-flood.yaml   Scenario rate-limit tự viết (leaky bucket)
+crowdsec/scenarios/lab-http-auth-bf.yaml Scenario brute force đăng nhập web tự viết
 crowdsec/parsers/s02-enrich/lab-whitelist.yaml  Whitelist admin/hạ tầng
 crowdsec/blocklists/shared-blocklist.txt        Blocklist chia sẻ
 victim/                          Image web1/web2 (sshd, nginx, rsyslog, bouncer)
@@ -104,6 +112,8 @@ scripts/demo.sh                  Chạy cả chuỗi demo theo kịch bản vide
 scripts/collect-evidence.sh      Thu thập bằng chứng
 scripts/selftest.sh              Kiểm thử tự động toàn bộ kịch bản
 scripts/compare-fail2ban.sh      Đo so sánh CrowdSec và Fail2ban
+scripts/false-positive.sh        Đo chặn nhầm người dùng hợp lệ
+scripts/bench-bruteforce.sh      Đo lặp brute force SSH (thống kê)
 docs/                            Ghi chú kỹ thuật, so sánh Fail2ban, bảng TCVN, tích hợp SIEM, ôn vấn đáp, kịch bản video
 ```
 
@@ -120,6 +130,8 @@ docs/                            Ghi chú kỹ thuật, so sánh Fail2ban, bản
 |---|---|
 | [docs/architecture-notes.md](docs/architecture-notes.md) | Kiến trúc, pipeline, leaky bucket, bảng so sánh, số liệu đo |
 | [docs/comparison-results.md](docs/comparison-results.md) | Kết quả đo CrowdSec và Fail2ban |
+| [docs/false-positive-results.md](docs/false-positive-results.md) | Kết quả đo chặn nhầm |
+| [docs/bruteforce-stats.md](docs/bruteforce-stats.md) | Thống kê brute force SSH qua nhiều lần đo |
 | [docs/limitations.md](docs/limitations.md) | Hạn chế |
 | [docs/tcvn-11930-mapping.md](docs/tcvn-11930-mapping.md) | Đối chiếu TCVN 11930:2017 |
 | [docs/integration.md](docs/integration.md) | Tích hợp Wazuh, Telegram, Grafana, Keycloak |

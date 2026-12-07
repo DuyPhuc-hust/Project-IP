@@ -28,6 +28,19 @@ else
   rm -f /etc/nginx/conf.d/crowdsec_nginx.conf
 fi
 
+# HARDEN=1 (web2): bổ sung kiểm soát theo TCVN 11930:2017 mà CrowdSec không làm được
+#  - 7.2.2.1(đ): pam_faillock khóa TÀI KHOẢN sau 5 lần sai (không phụ thuộc IP)
+#  - 7.2.2.2(d): tài khoản quản trị "admin" chỉ được SSH từ máy quản trị
+if [ "${HARDEN:-0}" = 1 ]; then
+  cp /etc/pam.d/common-auth.faillock /etc/pam.d/common-auth
+  grep -q pam_faillock /etc/pam.d/common-account || echo 'account required pam_faillock.so' >> /etc/pam.d/common-account
+  mkdir -p /var/run/faillock
+  echo "AllowUsers admin@${ADMIN_IP:-10.88.0.5} student" > /etc/ssh/sshd_config.d/harden.conf
+  echo "[entrypoint] $(hostname): HARDEN=1 (pam_faillock + AllowUsers admin@${ADMIN_IP:-10.88.0.5})"
+else
+  rm -f /etc/ssh/sshd_config.d/harden.conf
+fi
+
 rm -f /run/rsyslogd.pid
 rsyslogd
 /usr/sbin/sshd

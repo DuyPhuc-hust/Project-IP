@@ -6,7 +6,7 @@
 #   │ grafana  │            │ .21 web1  (sshd + nginx + bouncers)          │
 #   └──────────┘            │ .22 web2  (sshd + nginx + bouncers)          │
 #                           │ .23 web3  (sshd + nginx + Fail2ban, đối chứng)│
-#                           │ .66 attacker   .77 attacker2   .5 admin      │
+#                           │ .66 attacker .77 attacker2 .5 admin .44 user │
 #                           │ .30 prometheus .31 grafana                   │
 #                           └──────────────────────────────────────────────┘
 name: crowdsec-lab
@@ -82,6 +82,7 @@ services:
       - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
       - ./crowdsec/config.yaml.local:/etc/crowdsec/config.yaml.local:ro
       - ./crowdsec/scenarios/lab-http-flood.yaml:/etc/crowdsec/scenarios/lab-http-flood.yaml:ro
+      - ./crowdsec/scenarios/lab-http-auth-bf.yaml:/etc/crowdsec/scenarios/lab-http-auth-bf.yaml:ro
       - ./crowdsec/parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
       - ./crowdsec/blocklists:/blocklists:ro
       - web1-logs:/var/log/web1:ro
@@ -117,6 +118,9 @@ services:
       <<: *victim-env
       BOUNCER_KEY: ${BOUNCER_KEY_WEB2}
       NGINX_BOUNCER_KEY: ${NGINX_KEY_WEB2}
+      # Bổ sung pam_faillock + giới hạn địa chỉ quản trị (TCVN 7.2.2.1đ, 7.2.2.2d)
+      HARDEN: "1"
+      ADMIN_IP: 10.88.0.5
     volumes:
       - web2-logs:/var/log/lab
     networks:
@@ -151,6 +155,14 @@ services:
     networks:
       lab:
         ipv4_address: 10.88.0.77
+
+  # Người dùng hợp lệ (KHÔNG nằm trong whitelist): dùng để đo chặn nhầm (scripts/false-positive.sh)
+  user:
+    <<: *tools
+    hostname: user
+    networks:
+      lab:
+        ipv4_address: 10.88.0.44
 
   # Máy quản trị nằm trong whitelist -> không bao giờ bị chặn
   admin:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kiểm thử tự động toàn bộ kịch bản. Dùng sau khi ./scripts/lab.sh up.
-# Thời gian chạy khoảng 8 phút (có chờ blackhole giữa các kịch bản).
+# Thời gian chạy khoảng 12 phút (có chờ blackhole giữa các kịch bản).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 LAB=./scripts/lab.sh
@@ -81,6 +81,22 @@ n=$(docker compose exec -T attacker /opt/attack/web-attacks.sh web3 | grep -c 'H
 step "9. Xuất alert cho SIEM"
 n=$(cs sh -c 'wc -l < /var/log/crowdsec-alerts/alerts.json' 2>/dev/null || echo 0)
 [ "${n:-0}" -ge 1 ] && ok "alerts.json có $n dòng JSON" || ko "9: không có alert trong file JSON"
+
+step "10. Brute force đăng nhập web (limit_req + lab/http-auth-bf)"
+$LAB reset >/dev/null 2>&1
+echo "    (chờ 65s hết blackhole)"; sleep 65
+out=$($LAB attack webbf web1 25 2>&1)
+echo "$out" | grep -q 'KẾT QUẢ: mật khẩu' && ko "10: brute force web tìm ra mật khẩu" || ok "brute force web không tìm ra mật khẩu"
+sleep 3
+cs cscli alerts list -o raw --since 2m | grep -q 'lab/http-auth-bf' && ok "lab/http-auth-bf sinh alert" || ko "10: không có alert lab/http-auth-bf"
+
+step "11. web2: pam_faillock + AllowUsers (TCVN 7.2.2.1đ, 7.2.2.2d)"
+$LAB reset >/dev/null 2>&1
+echo "    (chờ 65s hết blackhole)"; sleep 65
+out=$($LAB harden 2>&1)
+echo "$out" | grep -q "attacker2 -> student@web2  mật khẩu 'N3xtGen-Lab#2026' : bị từ chối" && ok "faillock: tài khoản bị khóa, mật khẩu đúng cũng bị từ chối" || ko "11: faillock không khóa tài khoản"
+echo "$out" | grep -q "attacker  -> admin@web2  mật khẩu 'qwerty@123'       : bị từ chối" && ok "AllowUsers: attacker có đúng mật khẩu admin vẫn bị từ chối" || ko "11: AllowUsers không hiệu lực"
+echo "$out" | grep -q "admin     -> admin@web2  mật khẩu 'qwerty@123'       : ĐĂNG NHẬP THÀNH CÔNG" && ok "máy quản trị vẫn đăng nhập được" || ko "11: máy quản trị bị chặn"
 
 $LAB reset >/dev/null 2>&1
 printf '\nKết quả: %d PASS, %d FAIL\n' "$pass" "$fail"

@@ -60,7 +60,10 @@ Scenario tự viết `lab/http-flood`: capacity 100, leakspeed 100ms, tức cho 
 | Phép đo | Kết quả |
 |---|---|
 | Brute force SSH, simulation (không chặn) | Tìm được mật khẩu ở lần thử thứ 45 (khoảng 30s), `Accepted: 1` |
-| Brute force SSH, chặn thật | Bị chặn sau **6–8** lần sai (4 luồng; hydra 6 luồng: tới 18), `Accepted: 0` |
+| Brute force SSH, chặn thật | 10 lần đo: **7,2 ± 1,6** lần sai lọt qua, bị chặn sau **9,0 ± 1,3 s**, 0/10 lần tìm ra mật khẩu (`docs/bruteforce-stats.md`). Mỗi lần SSH sai sinh 3 dòng log nên xô ssh-bf (5) tràn sau khoảng 2 lần sai |
+| Brute force đăng nhập web (`/admin/`) | nginx `limit_req` 2 req/s + `lab/http-auth-bf`: khoảng 10 lần sai rồi IP bị DROP, không tìm ra mật khẩu |
+| Khóa tài khoản (web2, `pam_faillock`) | 5 lần sai rải qua 2 IP: tài khoản bị khóa, mật khẩu đúng cũng bị từ chối |
+| Chặn nhầm (`docs/false-positive-results.md`) | Duyệt web, tải trang nhiều tài nguyên, gõ sai SSH 1 lần: không bị chặn. Gõ sai SSH 2 lần liên tiếp: **bị chặn oan**. Ngưỡng tốc độ khớp công thức 100/(R−10) |
 | Thời gian từ khi bắt đầu flood tới khi bị chặn | khoảng **3 giây** (khoảng 1300 request lọt qua) |
 | Thời hạn ban rate-limit / brute force | 2m / 15m, tái phạm tăng dần (lần sau 30m, 45m...) |
 | Lan truyền chặn sang server thứ 2 | Ngay chu kỳ kéo kế tiếp của bouncer (≤ 2s) |
@@ -68,5 +71,5 @@ Scenario tự viết `lab/http-flood`: capacity 100, leakspeed 100ms, tức cho 
 | Tái phạm liên tiếp (log CrowdSec) | ban 15m → 30m → 45m → 60m → 75m → 90m (`duration_expr` đếm số decision trước đó) |
 | AppSec: tấn công web (8 payload: SQLi, XSS, LFI, RCE, Log4Shell, CVE-2017-9841, .env) | web1: 8/8 bị 403 ngay request đầu; web3 (không AppSec): lọt hết |
 | AppSec: dò quét HTTP (26 đường dẫn nhạy cảm) | 26/26 bị 403; alert chủ yếu là "anomaly score block" (CRS) thay vì các scenario đọc log (`http-sensitive-files`...), vì request đã bị chặn trước khi tới ứng dụng |
-| So sánh với Fail2ban | Xem `docs/comparison-results.md`: brute force SSH tương đương (CrowdSec 8, Fail2ban 8–12 lần lọt; 5–10s); CrowdSec hơn ở chia sẻ, WAF, threat intel |
+| So sánh với Fail2ban | Xem `docs/comparison-results.md`: brute force SSH tương đương (10 lần đo: CrowdSec 7,2 ± 1,6 lần lọt / 9,0 s; Fail2ban 11,6 ± 1,2 / 7,9 s); CrowdSec hơn ở chia sẻ, WAF, threat intel |
 | Gỡ chặn khi tấn công chưa dừng hẳn | Tiến trình con của hydra vẫn giữ kết nối; ngay khi gỡ chặn, gói tin chờ gửi lại đi tới sshd (thêm 4 lần sai) và IP bị ban lại sau khoảng 1 phút. Bài học: gỡ chặn (unban) chỉ nên làm sau khi xác nhận nguồn tấn công đã dừng. |

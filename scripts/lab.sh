@@ -50,7 +50,7 @@ case "${1:-help}" in
     title "Collections"; cscli collections list
     ;;
   attack)
-    kind=${2:?ssh|scan|flood|web}; target=${3:-web1}
+    kind=${2:?ssh|scan|flood|web|webbf}; target=${3:-web1}
     case "$kind" in
       ssh)
         dc exec -T "$target" sh -c 'wc -l < /var/log/lab/auth.log > /tmp/auth.mark'
@@ -62,7 +62,8 @@ case "${1:-help}" in
       scan)  dc exec -T attacker /opt/attack/recon-scan.sh "$target" ;;
       flood) dc exec -T attacker /opt/attack/http-flood.sh "$target" "${4:-30}" ;;
       web)   dc exec -T attacker /opt/attack/web-attacks.sh "$target" ;;
-      *) echo "attack ssh|scan|flood|web [web1|web2|web3]"; exit 1 ;;
+      webbf) dc exec -T attacker /opt/attack/http-bruteforce.sh "$target" webadmin "${4:-25}" ;;
+      *) echo "attack ssh|scan|flood|web|webbf [web1|web2|web3]"; exit 1 ;;
     esac ;;
   check)
     shift
@@ -80,9 +81,11 @@ case "${1:-help}" in
     echo "[*] Chờ bouncer đồng bộ"; sleep 3 ;;
   reset)
     dc exec -T attacker pkill -KILL -x hydra 2>/dev/null || true
-    dc exec -T attacker sh -c 'pkill -KILL -x xargs; pkill -KILL -x sshpass; pkill -KILL -x ssh; true'
+    dc exec -T attacker sh -c 'pkill -KILL -x xargs; pkill -KILL -x sshpass; pkill -KILL -x ssh; pkill -KILL -x curl; true'
     dc exec -T web3 fail2ban-client unban --all >/dev/null 2>&1 || true
-    for ip in $ATTACKER_IP 10.88.0.77; do cscli decisions delete --ip "$ip" || true; done
+    dc exec -T web2 faillock --user student --reset >/dev/null 2>&1 || true
+    dc exec -T web2 faillock --user admin --reset >/dev/null 2>&1 || true
+    for ip in $ATTACKER_IP 10.88.0.77 10.88.0.44; do cscli decisions delete --ip "$ip" || true; done
     sleep 6 ;;
   simulation)
     case "${2:?on|off}" in
@@ -109,6 +112,34 @@ case "${1:-help}" in
       echo "--- ${c} kết nối đồng thời, 600 request:"
       dc exec -T admin ab -n 600 -c "$c" "http://${2:-web1}/" 2>/dev/null | grep -E 'Complete requests|Non-2xx' || echo "Non-2xx responses: 0"
     done ;;
+  harden)
+    login() { dc exec -T "$1" /opt/attack/ssh-login.sh web2 "$2" "$3"; }
+    title "TCVN 7.2.2.1(đ): pam_faillock khóa tài khoản sau 5 lần sai, kể cả khi kẻ tấn công đổi IP"
+    echo "Kẻ tấn công 'đi chậm' và luân phiên 2 IP: mỗi IP 1 lần thử / 25s, không IP nào vượt ngưỡng ssh-bf"
+    echo "(mỗi lần SSH sai sinh 3 dòng log; xô ssh-bf chứa 5, rò 1 sự kiện mỗi 10s)"
+    login attacker  student sai-1; login attacker2 student sai-2
+    echo "  ... chờ 25s"; sleep 25
+    login attacker  student sai-3; login attacker2 student sai-4
+    echo "  ... chờ 25s"; sleep 25
+    login attacker  student sai-5
+    echo "Giờ thử mật khẩu ĐÚNG, từ IP chưa bị CrowdSec chặn:"
+    login attacker2 student 'N3xtGen-Lab#2026'
+    echo "Người dùng hợp lệ cũng bị khóa (mặt trái: kẻ tấn công có thể cố tình khóa tài khoản):"
+    login admin student 'N3xtGen-Lab#2026'
+    echo; dc exec -T web2 faillock --user student
+    echo "CrowdSec chặn IP nào?"
+    cscli decisions list -o raw | grep -E '10\.88\.0\.(66|77)' | cut -d, -f3,4 || echo "  chưa IP nào -> lúc này chỉ faillock bắt được kiểu tấn công chậm, luân phiên IP"
+    echo "Quản trị viên mở khóa: faillock --user student --reset"
+    dc exec -T web2 faillock --user student --reset
+    login admin student 'N3xtGen-Lab#2026'
+    title "TCVN 7.2.2.2(d): tài khoản quản trị chỉ được SSH từ máy quản trị (AllowUsers admin@10.88.0.5)"
+    cscli decisions delete --ip "$ATTACKER_IP" >/dev/null 2>&1 || true; sleep 4   # gỡ ban để thấy rõ tác dụng của AllowUsers
+    login attacker admin 'qwerty@123'
+    login admin    admin 'qwerty@123' ;;
+  fp)
+    ./scripts/false-positive.sh ;;
+  bench)
+    ./scripts/bench-bruteforce.sh "${2:-10}" ;;
   compare)
     ./scripts/compare-fail2ban.sh ;;
   nft)
@@ -128,6 +159,8 @@ Cách dùng: ./scripts/lab.sh <lệnh>
   attack scan  [web1|web2] Dò quét nmap + dò tệp nhạy cảm
   attack flood [web1|web2] HTTP flood (kiểm tra giới hạn tốc độ)
   attack web   [web1|web3] SQLi/XSS/LFI/RCE/Log4Shell (AppSec chặn inline trên web1/web2)
+  attack webbf [web1|web3] Brute force đăng nhập web (HTTP Basic Auth /admin/)
+  harden                   web2: pam_faillock (khóa tài khoản) + giới hạn địa chỉ quản trị
   check [host...]          Kiểm tra attacker/attacker2/admin có truy cập web1/web2 không
   decisions | alerts       Danh sách quyết định chặn / cảnh báo
   alert <id>               Chi tiết một cảnh báo
@@ -139,6 +172,8 @@ Cách dùng: ./scripts/lab.sh <lệnh>
   f2b                      Trạng thái Fail2ban trên web3 (máy đối chứng)
   notify [n]               Xem n alert gần nhất trong file JSON xuất cho SIEM
   connlimit [web1]         Giới hạn kết nối đồng thời mỗi IP (20 so với 80 kết nối)
+  fp                       Đo chặn nhầm người dùng hợp lệ, ghi docs/false-positive-results.md
+  bench [n]                Đo lặp n lần brute force SSH (CrowdSec/Fail2ban), ghi docs/bruteforce-stats.md
   compare                  Đo so sánh CrowdSec và Fail2ban, ghi docs/comparison-results.md
   evidence                 Thu thập bằng chứng vào evidence/<thời gian>/
   logs [service] [n]       Xem log container

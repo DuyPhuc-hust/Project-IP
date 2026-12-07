@@ -34,4 +34,7 @@ run 23-no-appsec-web3.txt   docker compose exec -T attacker /opt/attack/web-atta
 run 24-fail2ban-web3.txt    docker compose exec -T web3 fail2ban-client status sshd
 run 25-alerts-json.txt      cs sh -c 'tail -n 20 /var/log/crowdsec-alerts/alerts.json'
 run 26-nginx-site.txt       docker compose exec -T web1 cat /etc/nginx/conf.d/lab.conf
+run 27-faillock-web2.txt    docker compose exec -T web2 sh -c 'cat /etc/security/faillock.conf; echo; cat /etc/pam.d/common-auth; echo; grep -i faillock /var/log/lab/auth.log | tail -n 20'
+run 28-sshd-harden-web2.txt docker compose exec -T web2 sh -c 'cat /etc/ssh/sshd_config.d/harden.conf; grep "not allowed because" /var/log/lab/auth.log | tail -n 10'
+run 29-http-auth-bf.txt     cs sh -c 'cat /etc/crowdsec/scenarios/lab-http-auth-bf.yaml; echo; cscli alerts list -s lab/http-auth-bf -l 10'
 echo "[*] Xong. Lưu ý: bước 22 có thể làm attacker bị ban (AppSec) -> chạy ./scripts/lab.sh reset nếu cần."

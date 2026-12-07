@@ -32,8 +32,14 @@ COPY nginx-site.conf    /etc/nginx/conf.d/lab.conf
 COPY html/              /var/www/html/
 COPY bouncer.yaml.tpl   /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml.tpl
 COPY fail2ban-jail.local /etc/fail2ban/jail.local
+COPY faillock.conf     /etc/security/faillock.conf
+COPY pam-common-auth-faillock /etc/pam.d/common-auth.faillock
 COPY entrypoint.sh      /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+# Trang /admin/ dùng HTTP Basic Auth (kịch bản brute force đăng nhập web).
+# Tài khoản webadmin, mật khẩu yếu "freedom" nằm ở dòng 70 của wordlist.
+RUN chmod +x /entrypoint.sh \
+ && printf 'webadmin:%s\n' "$(openssl passwd -apr1 'freedom')" > /etc/nginx/htpasswd \
+ && chmod 644 /etc/nginx/htpasswd
 
 EXPOSE 22 80
 ENTRYPOINT ["/entrypoint.sh"]
