@@ -1,6 +1,6 @@
 # CrowdSec Lab: chống dò quét, brute force, giới hạn tốc độ, chia sẻ blocklist
 
-Project giữa kỳ môn **Mạng thế hệ mới**, đề tài #15 (nhóm B, An toàn mạng, đối chiếu TCVN 11930:2017).
+Project giữa kỳ môn **Thiết kế và quản trị mạng IP** (IT4815E), đề tài #15 (nhóm B, An toàn mạng, đối chiếu TCVN 11930:2017).
 
 Lab dựng hoàn toàn bằng `docker compose`. Mạng tấn công là mạng Docker `internal` **cô lập, không ra Internet**.
 
