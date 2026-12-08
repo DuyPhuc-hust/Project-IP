@@ -2,7 +2,7 @@
 # Bản demo RÚT GỌN để quay video (≤ 10 phút). Không phải chờ blackhole giữa các cảnh:
 # mỗi cảnh dùng một máy tấn công / scenario khác nhau (blackhole tính theo từng cặp scenario + IP).
 #   ./scripts/demo-video.sh          Enter để sang cảnh tiếp theo (người thuyết minh điều khiển nhịp)
-#   AUTO=1 ./scripts/demo-video.sh   tự chạy liên tục
+#   AUTO=1 ./scripts/demo-video.sh   tự chạy liên tục (PAUSE=8 để dừng lâu hơn cuối mỗi cảnh)
 # Bản đầy đủ: ./scripts/demo.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -12,7 +12,7 @@ C='\033[1;36m'; Y='\033[1;33m'; G='\033[1;32m'; N='\033[0m'
 scene() { clear; printf "${C}══════════════════════════════════════════════════════════════════════${N}\n${C}  %s${N}\n${C}══════════════════════════════════════════════════════════════════════${N}\n" "$1"; [ -n "${2:-}" ] && printf "${Y}  %s${N}\n\n" "$2"; }
 run()   { printf "${G}\$ %s${N}\n" "$*"; "$@"; echo; }
 say()   { printf "${Y}  %s${N}\n" "$*"; }
-pause() { if [ "$AUTO" = 1 ]; then sleep "${1:-3}"; else printf "${Y}[Enter]${N}"; read -r _; fi; }
+pause() { if [ "$AUTO" = 1 ]; then sleep "${PAUSE:-${1:-3}}"; else printf "${Y}[Enter]${N}"; read -r _; fi; }
 quiet() { "$@" >/dev/null 2>&1; }
 T0=$(date +%s)
 

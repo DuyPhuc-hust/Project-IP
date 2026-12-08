@@ -9,6 +9,8 @@
 
 `demo-video.sh` không phải chờ blackhole giữa các cảnh vì mỗi cảnh dùng một máy tấn công hoặc một scenario khác nhau (blackhole tính theo từng cặp scenario + IP). Phần lệnh tự chạy mất khoảng **5,5 phút** (đo bằng `AUTO=1`), còn lại khoảng 4 phút cho lời thuyết minh. Bản đầy đủ có chờ blackhole: `./scripts/demo.sh` (khoảng 15 phút).
 
+Cách khác: `./scripts/record-video.sh` quay sẵn phần terminal thành `video/crowdsec-demo.mp4` (khoảng 5 phút 40 giây, không tiếng) kèm `video/moc-thoi-gian.txt` ghi thời điểm bắt đầu từng cảnh; nhóm thu lời thuyết minh rồi ghép bằng phần mềm dựng video. Video có thể tạm dừng hoặc làm chậm ở những cảnh cần giải thích lâu.
+
 ## Các cảnh
 
 | # | Thời gian (gợi ý) | Cảnh | Lệnh tự chạy | Điểm cần nói |

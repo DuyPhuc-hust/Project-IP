@@ -2,3 +2,4 @@
 evidence/*
 !evidence/.gitkeep
 .DS_Store
+video/

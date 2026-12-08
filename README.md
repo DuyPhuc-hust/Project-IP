@@ -63,7 +63,7 @@ Dọn dẹp: `./scripts/lab.sh down -v`.
 
 ## 3. Kịch bản demo
 
-Demo để quay video (≤ 10 phút, 11 cảnh, không phải chờ blackhole): `./scripts/demo-video.sh` (Enter để sang cảnh tiếp theo). Bản đầy đủ có chờ blackhole: `./scripts/demo.sh` (khoảng 15 phút). Thêm `AUTO=1` để tự chạy.
+Demo để quay video (≤ 10 phút, 11 cảnh, không phải chờ blackhole): `./scripts/demo-video.sh` (Enter để sang cảnh tiếp theo). Bản đầy đủ có chờ blackhole: `./scripts/demo.sh` (khoảng 15 phút). Thêm `AUTO=1` để tự chạy. Quay sẵn thành MP4 không tiếng (cần asciinema, agg, ffmpeg): `./scripts/record-video.sh`, kết quả ở `video/`.
 
 Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các kịch bản nên chạy `./scripts/lab.sh reset` để gỡ chặn.
 
@@ -110,6 +110,7 @@ attacker/                        Image công cụ tấn công + script + wordlis
 monitoring/                      Prometheus + Grafana (provisioning + dashboard)
 scripts/lab.sh                   Điều khiển lab / chạy từng kịch bản
 scripts/demo-video.sh            Demo rút gọn để quay video (≤ 10 phút)
+scripts/record-video.sh          Quay demo-video.sh thành MP4 + mốc thời gian từng cảnh
 scripts/demo.sh                  Demo đầy đủ (có chờ blackhole)
 scripts/collect-evidence.sh      Thu thập bằng chứng
 scripts/selftest.sh              Kiểm thử tự động toàn bộ kịch bản
