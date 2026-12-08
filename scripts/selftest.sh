@@ -94,7 +94,7 @@ step "11. web2: pam_faillock + AllowUsers (TCVN 7.2.2.1đ, 7.2.2.2d)"
 $LAB reset >/dev/null 2>&1
 echo "    (chờ 65s hết blackhole)"; sleep 65
 out=$($LAB harden 2>&1)
-echo "$out" | grep -q "attacker2 -> student@web2  mật khẩu 'N3xtGen-Lab#2026' : bị từ chối" && ok "faillock: tài khoản bị khóa, mật khẩu đúng cũng bị từ chối" || ko "11: faillock không khóa tài khoản"
+[ "$(echo "$out" | grep -c "student@web2  mật khẩu 'N3xtGen-Lab#2026' : bị từ chối")" -ge 2 ] && ok "faillock: tài khoản bị khóa, mật khẩu đúng cũng bị từ chối" || ko "11: faillock không khóa tài khoản"
 echo "$out" | grep -q "attacker  -> admin@web2  mật khẩu 'qwerty@123'       : bị từ chối" && ok "AllowUsers: attacker có đúng mật khẩu admin vẫn bị từ chối" || ko "11: AllowUsers không hiệu lực"
 echo "$out" | grep -q "admin     -> admin@web2  mật khẩu 'qwerty@123'       : ĐĂNG NHẬP THÀNH CÔNG" && ok "máy quản trị vẫn đăng nhập được" || ko "11: máy quản trị bị chặn"
 

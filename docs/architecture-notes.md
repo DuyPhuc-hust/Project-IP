@@ -62,7 +62,7 @@ Scenario tự viết `lab/http-flood`: capacity 100, leakspeed 100ms, tức cho 
 | Brute force SSH, simulation (không chặn) | Tìm được mật khẩu ở lần thử thứ 45 (khoảng 30s), `Accepted: 1` |
 | Brute force SSH, chặn thật | 10 lần đo: **7,2 ± 1,6** lần sai lọt qua, bị chặn sau **9,0 ± 1,3 s**, 0/10 lần tìm ra mật khẩu (`docs/bruteforce-stats.md`). Mỗi lần SSH sai sinh 3 dòng log nên xô ssh-bf (5) tràn sau khoảng 2 lần sai |
 | Brute force đăng nhập web (`/admin/`) | nginx `limit_req` 2 req/s + `lab/http-auth-bf`: khoảng 10 lần sai rồi IP bị DROP, không tìm ra mật khẩu |
-| Khóa tài khoản (web2, `pam_faillock`) | 5 lần sai rải qua 2 IP: tài khoản bị khóa, mật khẩu đúng cũng bị từ chối |
+| Khóa tài khoản (web2, `pam_faillock`) | 5 lần sai rải qua 3 IP: tài khoản bị khóa, mật khẩu đúng cũng bị từ chối |
 | Chặn nhầm (`docs/false-positive-results.md`) | Duyệt web, tải trang nhiều tài nguyên, gõ sai SSH 1 lần: không bị chặn. Gõ sai SSH 2 lần liên tiếp: **bị chặn oan**. Ngưỡng tốc độ khớp công thức 100/(R−10) |
 | Thời gian từ khi bắt đầu flood tới khi bị chặn | khoảng **3 giây** (khoảng 1300 request lọt qua) |
 | Thời hạn ban rate-limit / brute force | 2m / 15m, tái phạm tăng dần (lần sau 30m, 45m...) |

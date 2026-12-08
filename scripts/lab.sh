@@ -117,20 +117,18 @@ case "${1:-help}" in
   harden)
     login() { dc exec -T "$1" /opt/attack/ssh-login.sh web2 "$2" "$3"; }
     title "TCVN 7.2.2.1(đ): pam_faillock khóa tài khoản sau 5 lần sai, kể cả khi kẻ tấn công đổi IP"
-    echo "Kẻ tấn công 'đi chậm' và luân phiên 2 IP: mỗi IP 1 lần thử / 25s, không IP nào vượt ngưỡng ssh-bf"
-    echo "(mỗi lần SSH sai sinh 3 dòng log; xô ssh-bf chứa 5, rò 1 sự kiện mỗi 10s)"
-    login attacker  student sai-1; login attacker2 student sai-2
-    echo "  ... chờ 25s"; sleep 25
-    login attacker  student sai-3; login attacker2 student sai-4
-    echo "  ... chờ 25s"; sleep 25
-    login attacker  student sai-5
+    echo "Kẻ tấn công 'đi chậm' và luân phiên 3 IP: mỗi IP tối đa 2 lần thử, cách nhau 40s"
+    echo "-> không IP nào vượt ngưỡng ssh-bf (xô 5, rò 10s) hay ssh-slow-bf (xô 10, rò 60s)"
+    login attacker  student sai-1; login attacker2 student sai-2; login user student sai-3
+    echo "  ... chờ 40s"; sleep 40
+    login attacker  student sai-4; login attacker2 student sai-5
     echo "Giờ thử mật khẩu ĐÚNG, từ IP chưa bị CrowdSec chặn:"
-    login attacker2 student 'N3xtGen-Lab#2026'
+    login user student 'N3xtGen-Lab#2026'
     echo "Người dùng hợp lệ cũng bị khóa (mặt trái: kẻ tấn công có thể cố tình khóa tài khoản):"
     login admin student 'N3xtGen-Lab#2026'
     echo; dc exec -T web2 faillock --user student
     echo "CrowdSec chặn IP nào?"
-    act=$(cscli decisions list -o raw | awk -F, '$3 ~ /10\.88\.0\.(66|77)$/ && $9 !~ /^-/ {print "  " $3 " " $4}')
+    act=$(cscli decisions list -o raw | awk -F, '$3 ~ /10\.88\.0\.(66|77|44)$/ && $9 !~ /^-/ {print "  " $3 " " $4}')
     [ -n "$act" ] && echo "$act" || echo "  chưa IP nào -> lúc này chỉ faillock bắt được kiểu tấn công chậm, luân phiên IP"
     echo "Quản trị viên mở khóa: faillock --user student --reset"
     dc exec -T web2 faillock --user student --reset

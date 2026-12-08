@@ -86,7 +86,7 @@ Bật lại whitelist mặc định (hoặc chỉnh cho mạng nội bộ); bậ
 ## D. Phần bổ sung (faillock, brute force web, chặn nhầm)
 
 **26. CrowdSec đã chặn brute force rồi, sao còn cần `pam_faillock`?**
-CrowdSec đếm theo **IP**, faillock đếm theo **tài khoản**. Kẻ tấn công đi chậm và luân phiên IP (mỗi IP 1 lần thử / 25s) thì không IP nào vượt ngưỡng `ssh-bf`, nhưng tài khoản vẫn bị khóa sau 5 lần sai. TCVN 7.2.2.1(đ) cũng yêu cầu vô hiệu hóa tài khoản. *Minh họa: `./scripts/lab.sh harden`.* Mặt trái: kẻ tấn công có thể cố tình khóa tài khoản người khác.
+CrowdSec đếm theo **IP**, faillock đếm theo **tài khoản**. Kẻ tấn công đi chậm và luân phiên 3 IP (mỗi IP tối đa 2 lần thử, cách nhau 40s) thì không IP nào vượt ngưỡng `ssh-bf` hay `ssh-slow-bf`, nhưng tài khoản vẫn bị khóa sau 5 lần sai. TCVN 7.2.2.1(đ) cũng yêu cầu vô hiệu hóa tài khoản. *Minh họa: `./scripts/lab.sh harden`.* Mặt trái: kẻ tấn công có thể cố tình khóa tài khoản người khác.
 
 **27. Vì sao chỉ bật faillock và AllowUsers trên web2?**
 Để giữ web1 làm kịch bản đối chứng "chỉ có CrowdSec" (KB1a cần tìm ra được mật khẩu khi ở simulation mode). Khi triển khai thật thì bật trên mọi máy.

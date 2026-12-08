@@ -25,7 +25,7 @@ Cách khác: `./scripts/record-video.sh` quay sẵn phần terminal thành `vide
 | 7 | 4:55–5:30 | **Brute force đăng nhập web** | brute force `/admin/` 12s | `limit_req` trả 429 làm chậm; scenario tự viết `lab/http-auth-bf` chặn IP; không tìm ra mật khẩu |
 | 8 | 5:30–6:00 | **Blocklist chia sẻ + whitelist** | `blocklist`, `check attacker2 admin` | attacker2 bị chặn trước khi tấn công; admin không bao giờ bị chặn |
 | 9 | 6:00–6:50 | **So sánh Fail2ban** | brute force web3, `f2b`, `check`, bảng so sánh | Fail2ban chặn được nhưng chỉ trên web3; số liệu đo 10 lần (CrowdSec 7,2 ± 1,6 lần sai, Fail2ban 11,6 ± 1,2) |
-| 10 | 6:50–8:20 | **TCVN trên web2** | `harden` | 5 lần sai rải qua 2 IP thì faillock khóa tài khoản (7.2.2.1đ); attacker có đúng mật khẩu admin vẫn bị từ chối (7.2.2.2d). Cảnh có 50s chờ: dùng để giải thích, hoặc cắt khi dựng |
+| 10 | 6:50–8:20 | **TCVN trên web2** | `harden` | 5 lần sai rải qua 3 IP thì faillock khóa tài khoản (7.2.2.1đ); attacker có đúng mật khẩu admin vẫn bị từ chối (7.2.2.2d). Cảnh có 40s chờ: dùng để giải thích, hoặc cắt khi dựng |
 | 11 | 8:20–9:30 | **Giám sát, SIEM, hạn chế** | `notify`, `capi status`; chuyển sang Grafana | Alert xuất JSON cho Wazuh; dashboard; nêu nhanh hạn chế: độ trễ, phụ thuộc log, chặn theo IP, chặn oan khi gõ sai SSH 2 lần |
 
 ## Lưu ý

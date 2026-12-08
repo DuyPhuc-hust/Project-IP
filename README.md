@@ -82,7 +82,7 @@ Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các k�
 | 10 | **So sánh với Fail2ban** | `compare` | Ghi bảng số liệu vào `docs/comparison-results.md` |
 | 11 | Xuất alert cho SIEM (Wazuh) | `notify` | Mỗi alert là 1 dòng JSON trong `alerts.json` |
 | 12 | **Brute force đăng nhập web** (HTTP Basic Auth `/admin/`) | `attack webbf web1` | nginx `limit_req` (2 req/s) làm chậm, khoảng 10 lần sai thì `lab/http-auth-bf` + `http-generic-bf` chặn IP; không tìm ra mật khẩu |
-| 13 | **Khóa tài khoản + giới hạn địa chỉ quản trị** (web2) | `harden` | 5 lần sai rải qua 2 IP thì `pam_faillock` khóa tài khoản, mật khẩu đúng cũng bị từ chối; attacker có đúng mật khẩu admin vẫn không SSH được |
+| 13 | **Khóa tài khoản + giới hạn địa chỉ quản trị** (web2) | `harden` | 5 lần sai rải qua 3 IP thì `pam_faillock` khóa tài khoản, mật khẩu đúng cũng bị từ chối; attacker có đúng mật khẩu admin vẫn không SSH được |
 | 16 | **Quét cổng TCP SYN** (nmap -sS, không để lại log ứng dụng) | `attack portscan web1` | nftables log gói SYN bị drop → `iptables-scan-multi_ports` chặn IP sau khoảng 3–4s |
 | 14 | **Đo chặn nhầm** | `fp` | Ghi `docs/false-positive-results.md` (duyệt web, tải trang, gõ sai SSH, quét ngưỡng tốc độ) |
 | 15 | **Đo lặp brute force** | `bench 10` | Ghi `docs/bruteforce-stats.md` (trung bình ± độ lệch chuẩn, CrowdSec và Fail2ban) |
