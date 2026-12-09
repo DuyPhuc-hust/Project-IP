@@ -132,6 +132,8 @@ docs/                            Ghi chú kỹ thuật, so sánh Fail2ban, bản
 | File | Nội dung |
 |---|---|
 | [docs/giai-thich-du-an.md](docs/giai-thich-du-an.md) | Giải thích toàn bộ dự án cho người mới đọc |
+| [BaoCao/BaoCao_CrowdSec.pdf](BaoCao/BaoCao_CrowdSec.pdf) | Báo cáo (PDF, tiếng Việt) |
+| [BaoCao/Report_CrowdSec_EN.pdf](BaoCao/Report_CrowdSec_EN.pdf) | Báo cáo (PDF, tiếng Anh) |
 | [docs/architecture-notes.md](docs/architecture-notes.md) | Kiến trúc, pipeline, leaky bucket, bảng so sánh, số liệu đo |
 | [docs/comparison-results.md](docs/comparison-results.md) | Kết quả đo CrowdSec và Fail2ban |
 | [docs/false-positive-results.md](docs/false-positive-results.md) | Kết quả đo chặn nhầm |
