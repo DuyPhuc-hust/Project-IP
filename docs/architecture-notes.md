@@ -37,6 +37,7 @@ Mỗi khóa `groupby` (thường là IP nguồn) có một "xô" riêng:
 
 Ví dụ scenario `crowdsecurity/ssh-bf`: capacity 5, leakspeed 10s, nghĩa là khoảng hơn 5 lần sai trong thời gian ngắn thì tràn.
 Scenario tự viết `lab/http-flood`: capacity 100, leakspeed 100ms, tức cho phép burst 100 request, duy trì 10 req/s.
+Scenario tự viết `lab/multi-stage-attacker` (correlation): gom theo IP nguồn, dùng `distinct` đếm số **loại giai đoạn** khác nhau (recon `iptables_drop` / brute force `ssh_failed-auth` / web `http_access-log` 401·403·404); capacity 2 nên giai đoạn khác loại thứ 3 làm tràn xô. Bắt kẻ tấn công đi "chậm & lén" một IP mà mỗi tầng đều dưới ngưỡng. Profile `multi_stage_remediation` (đặt trước profile mặc định) cấm 4 giờ.
 
 ## 4. Simulation mode
 
@@ -63,6 +64,7 @@ Scenario tự viết `lab/http-flood`: capacity 100, leakspeed 100ms, tức cho 
 | Brute force SSH, chặn thật | 10 lần đo: **7,2 ± 1,6** lần sai lọt qua, bị chặn sau **9,0 ± 1,3 s**, 0/10 lần tìm ra mật khẩu (`docs/bruteforce-stats.md`). Mỗi lần SSH sai sinh 3 dòng log nên xô ssh-bf (5) tràn sau khoảng 2 lần sai |
 | Brute force đăng nhập web (`/admin/`) | nginx `limit_req` 2 req/s + `lab/http-auth-bf`: khoảng 10 lần sai rồi IP bị DROP, không tìm ra mật khẩu |
 | Khóa tài khoản (web2, `pam_faillock`) | 5 lần sai rải qua 3 IP: tài khoản bị khóa, mật khẩu đúng cũng bị từ chối |
+| Tấn công đa giai đoạn "chậm & lén" (`attack multi`) | 8 cổng + 1 SSH sai + 3 web probe (mỗi tầng dưới ngưỡng): **không** scenario đơn lẻ nào bắn; chỉ `lab/multi-stage-attacker` (3 giai đoạn khác loại) sinh alert → cấm **4 giờ** |
 | Chặn nhầm (`docs/false-positive-results.md`) | Duyệt web, tải trang nhiều tài nguyên, gõ sai SSH 1 lần: không bị chặn. Gõ sai SSH 2 lần liên tiếp: **bị chặn oan**. Ngưỡng tốc độ khớp công thức 100/(R−10) |
 | Thời gian từ khi bắt đầu flood tới khi bị chặn | khoảng **3 giây** (khoảng 1300 request lọt qua) |
 | Thời hạn ban rate-limit / brute force | 2m / 15m, tái phạm tăng dần (lần sau 30m, 45m...) |

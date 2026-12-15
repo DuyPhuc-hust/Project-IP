@@ -1,0 +1,41 @@
+# Scenario tự viết (CORRELATION): phát hiện kẻ tấn công ĐA GIAI ĐOẠN.
+#
+# Ý tưởng: một kẻ tấn công khôn ngoan sẽ đi "chậm và lén" (low-and-slow) để từng
+# hành vi đều NẰM DƯỚI ngưỡng của mỗi scenario riêng lẻ, nên không scenario nào bắn:
+#   - dò < 15 cổng   -> dưới crowdsecurity/iptables-scan-multi_ports (capacity 15)
+#   - < 5 lần sai SSH -> dưới crowdsecurity/ssh-bf (capacity 5)
+#   - < 4 request web -> dưới crowdsecurity/http-sensitive-files (capacity 4)
+# Từng tầng một thì "vô hình". NHƯNG nếu nhìn TỔNG THỂ: cùng MỘT IP lại chạm cả 3
+# giai đoạn (recon -> brute force -> khai thác web) -> đó là chuỗi tấn công (kill chain).
+#
+# Cách làm: leaky bucket gom theo IP nguồn, dùng `distinct` để đếm số LOẠI giai đoạn
+# KHÁC NHAU của cùng IP. capacity 2 nghĩa là giai đoạn khác loại thứ 3 sẽ tràn xô -> alert.
+# leakspeed 10m: giữ trạng thái đủ lâu để bắt kẻ rải hành vi ra trong nhiều phút.
+type: leaky
+name: lab/multi-stage-attacker
+description: "Correlation: một IP thực hiện nhiều giai đoạn tấn công (recon + brute force + web)"
+filter: >-
+  evt.Meta.source_ip != '' && (
+  evt.Meta.log_type == 'iptables_drop' ||
+  evt.Meta.log_type == 'ssh_failed-auth' ||
+  (evt.Meta.log_type == 'http_access-log' && evt.Meta.http_status in ['401', '403', '404'])
+  )
+distinct: >-
+  evt.Meta.log_type == 'iptables_drop' ? 'recon' :
+  evt.Meta.log_type == 'ssh_failed-auth' ? 'bruteforce' :
+  'webattack'
+groupby: evt.Meta.source_ip
+capacity: 2
+leakspeed: 10m
+blackhole: 5m
+labels:
+  service: multi
+  confidence: 3
+  spoofable: 0
+  classification:
+    - attack.T1595   # Active Scanning (recon)
+    - attack.T1110   # Brute Force
+    - attack.T1190   # Exploit Public-Facing Application
+  behavior: "multi:killchain"
+  label: "Kẻ tấn công đa giai đoạn (recon + brute force + web)"
+  remediation: true

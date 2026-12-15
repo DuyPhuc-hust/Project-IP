@@ -50,27 +50,41 @@ case "${1:-help}" in
     title "Collections"; cscli collections list
     ;;
   attack)
-    kind=${2:?ssh|scan|flood|web|webbf|portscan}; target=${3:-web1}
+    kind=${2:?ssh|scan|flood|web|webbf|portscan|multi}; target=${3:-web1}
     ATK=${ATK:-attacker}   # máy tấn công (attacker, attacker2, user)
     case "$kind" in
       ssh)
         dc exec -T "$target" sh -c 'wc -l < /var/log/lab/auth.log > /tmp/auth.mark'
-        dc exec -T "$ATK" /opt/attack/ssh-bruteforce.sh "$target" admin "${4:-60}"
-        title "Phía server ${target} (auth.log trong lúc tấn công)"
-        dc exec -T "$target" sh -c 'tail -n +$(( $(cat /tmp/auth.mark) + 1 )) /var/log/lab/auth.log > /tmp/seg
-          echo "Đăng nhập sai (Failed password): $(grep -c "Failed password" /tmp/seg)"
-          echo "Đăng nhập thành công (Accepted)  : $(grep -c "Accepted" /tmp/seg)"' ;;
+        dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/ssh-bruteforce.sh "$target" admin "${4:-60}"
+        if [ "${EN:-0}" = 1 ]; then
+          title "On server ${target} (auth.log during the attack)"
+          dc exec -T "$target" sh -c 'tail -n +$(( $(cat /tmp/auth.mark) + 1 )) /var/log/lab/auth.log > /tmp/seg
+            echo "Failed logins (Failed password) : $(grep -c "Failed password" /tmp/seg)"
+            echo "Successful logins (Accepted)    : $(grep -c "Accepted" /tmp/seg)"'
+        else
+          title "Phía server ${target} (auth.log trong lúc tấn công)"
+          dc exec -T "$target" sh -c 'tail -n +$(( $(cat /tmp/auth.mark) + 1 )) /var/log/lab/auth.log > /tmp/seg
+            echo "Đăng nhập sai (Failed password): $(grep -c "Failed password" /tmp/seg)"
+            echo "Đăng nhập thành công (Accepted)  : $(grep -c "Accepted" /tmp/seg)"'
+        fi ;;
       scan)  dc exec -T "$ATK" /opt/attack/recon-scan.sh "$target" ;;
       flood) dc exec -T "$ATK" /opt/attack/http-flood.sh "$target" "${4:-30}" ;;
-      web)   dc exec -T "$ATK" /opt/attack/web-attacks.sh "$target" ;;
+      web)   dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/web-attacks.sh "$target" ;;
       webbf) dc exec -T "$ATK" /opt/attack/http-bruteforce.sh "$target" webadmin "${4:-25}" ;;
-      portscan) dc exec -T -e LIMIT="${LIMIT:-60}" "$ATK" /opt/attack/port-scan.sh "$target" ;;
-      *) echo "attack ssh|scan|flood|web|webbf|portscan [web1|web2|web3]"; exit 1 ;;
+      portscan) dc exec -T -e LIMIT="${LIMIT:-60}" -e EN="${EN:-}" "$ATK" /opt/attack/port-scan.sh "$target" ;;
+      multi)
+        dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/multi-stage.sh "$target"
+        sleep 5
+        if [ "${EN:-0}" = 1 ]; then title "CrowdSec correlation: only the multi-stage scenario fired"
+        else title "Tương quan CrowdSec: chỉ scenario đa giai đoạn bắn cảnh báo"; fi
+        dc exec -T crowdsec cscli alerts list -s lab/multi-stage-attacker -l 3
+        dc exec -T crowdsec cscli decisions list ;;
+      *) echo "attack ssh|scan|flood|web|webbf|portscan|multi [web1|web2|web3]"; exit 1 ;;
     esac ;;
   check)
     shift
     for h in "${@:-attacker attacker2 admin}"; do
-      for hh in $h; do dc exec -T "$hh" /opt/attack/check-access.sh web1 web2; done
+      for hh in $h; do dc exec -T -e EN="${EN:-}" "$hh" /opt/attack/check-access.sh web1 web2; done
     done ;;
   decisions) cscli decisions list ;;
   alerts)    cscli alerts list ;;
@@ -115,25 +129,39 @@ case "${1:-help}" in
       dc exec -T admin ab -n 600 -c "$c" "http://${2:-web1}/" 2>/dev/null | grep -E 'Complete requests|Non-2xx' || echo "Non-2xx responses: 0"
     done ;;
   harden)
-    login() { dc exec -T "$1" /opt/attack/ssh-login.sh web2 "$2" "$3"; }
-    title "TCVN 7.2.2.1(đ): pam_faillock khóa tài khoản sau 5 lần sai, kể cả khi kẻ tấn công đổi IP"
-    echo "Kẻ tấn công 'đi chậm' và luân phiên 3 IP: mỗi IP tối đa 2 lần thử, cách nhau 40s"
-    echo "-> không IP nào vượt ngưỡng ssh-bf (xô 5, rò 10s) hay ssh-slow-bf (xô 10, rò 60s)"
+    login() { dc exec -T -e EN="${EN:-}" "$1" /opt/attack/ssh-login.sh web2 "$2" "$3"; }
+    if [ "${EN:-0}" = 1 ]; then
+      title "TCVN 7.2.2.1(đ): pam_faillock locks the account after 5 failures, even if the attacker rotates IPs"
+      echo "The attacker goes 'low-and-slow' across 3 IPs: at most 2 tries per IP, 40s apart"
+      echo "-> no single IP crosses the ssh-bf (bucket 5, leak 10s) or ssh-slow-bf (bucket 10, leak 60s) threshold"
+    else
+      title "TCVN 7.2.2.1(đ): pam_faillock khóa tài khoản sau 5 lần sai, kể cả khi kẻ tấn công đổi IP"
+      echo "Kẻ tấn công 'đi chậm' và luân phiên 3 IP: mỗi IP tối đa 2 lần thử, cách nhau 40s"
+      echo "-> không IP nào vượt ngưỡng ssh-bf (xô 5, rò 10s) hay ssh-slow-bf (xô 10, rò 60s)"
+    fi
     login attacker  student sai-1; login attacker2 student sai-2; login user student sai-3
-    echo "  ... chờ 40s"; sleep 40
+    if [ "${EN:-0}" = 1 ]; then echo "  ... waiting 40s"; else echo "  ... chờ 40s"; fi; sleep 40
     login attacker  student sai-4; login attacker2 student sai-5
-    echo "Giờ thử mật khẩu ĐÚNG, từ IP chưa bị CrowdSec chặn:"
+    if [ "${EN:-0}" = 1 ]; then echo "Now try the CORRECT password, from an IP not yet blocked by CrowdSec:"
+    else echo "Giờ thử mật khẩu ĐÚNG, từ IP chưa bị CrowdSec chặn:"; fi
     login user student 'N3xtGen-Lab#2026'
-    echo "Người dùng hợp lệ cũng bị khóa (mặt trái: kẻ tấn công có thể cố tình khóa tài khoản):"
+    if [ "${EN:-0}" = 1 ]; then echo "The legitimate user is locked out too (downside: an attacker can lock an account on purpose):"
+    else echo "Người dùng hợp lệ cũng bị khóa (mặt trái: kẻ tấn công có thể cố tình khóa tài khoản):"; fi
     login admin student 'N3xtGen-Lab#2026'
     echo; dc exec -T web2 faillock --user student
-    echo "CrowdSec chặn IP nào?"
+    if [ "${EN:-0}" = 1 ]; then echo "Which IPs did CrowdSec block?"; else echo "CrowdSec chặn IP nào?"; fi
     act=$(cscli decisions list -o raw | awk -F, '$3 ~ /10\.88\.0\.(66|77|44)$/ && $9 !~ /^-/ {print "  " $3 " " $4}')
-    [ -n "$act" ] && echo "$act" || echo "  chưa IP nào -> lúc này chỉ faillock bắt được kiểu tấn công chậm, luân phiên IP"
-    echo "Quản trị viên mở khóa: faillock --user student --reset"
+    if [ "${EN:-0}" = 1 ]; then
+      [ -n "$act" ] && echo "$act" || echo "  none yet -> here only faillock catches the slow, IP-rotating attack"
+      echo "Admin unlocks: faillock --user student --reset"
+    else
+      [ -n "$act" ] && echo "$act" || echo "  chưa IP nào -> lúc này chỉ faillock bắt được kiểu tấn công chậm, luân phiên IP"
+      echo "Quản trị viên mở khóa: faillock --user student --reset"
+    fi
     dc exec -T web2 faillock --user student --reset
     login admin student 'N3xtGen-Lab#2026'
-    title "TCVN 7.2.2.2(d): tài khoản quản trị chỉ được SSH từ máy quản trị (AllowUsers admin@10.88.0.5)"
+    if [ "${EN:-0}" = 1 ]; then title "TCVN 7.2.2.2(d): the admin account may SSH only from the admin host (AllowUsers admin@10.88.0.5)"
+    else title "TCVN 7.2.2.2(d): tài khoản quản trị chỉ được SSH từ máy quản trị (AllowUsers admin@10.88.0.5)"; fi
     cscli decisions delete --ip "$ATTACKER_IP" >/dev/null 2>&1 || true; sleep 4   # gỡ ban để thấy rõ tác dụng của AllowUsers
     login attacker admin 'qwerty@123'
     login admin    admin 'qwerty@123' ;;
@@ -162,6 +190,7 @@ Cách dùng: ./scripts/lab.sh <lệnh>
   attack web   [web1|web3] SQLi/XSS/LFI/RCE/Log4Shell (AppSec chặn inline trên web1/web2)
   attack webbf [web1|web3] Brute force đăng nhập web (HTTP Basic Auth /admin/)
   attack portscan [web1]   Quét cổng TCP SYN (nmap -sS), phát hiện qua log tường lửa
+  attack multi [web1]      Tấn công đa giai đoạn "chậm & lén" (correlation lab/multi-stage-attacker)
   harden                   web2: pam_faillock (khóa tài khoản) + giới hạn địa chỉ quản trị
   check [host...]          Kiểm tra attacker/attacker2/admin có truy cập web1/web2 không
   decisions | alerts       Danh sách quyết định chặn / cảnh báo

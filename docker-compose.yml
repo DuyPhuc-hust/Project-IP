@@ -83,6 +83,7 @@ services:
       - ./crowdsec/config.yaml.local:/etc/crowdsec/config.yaml.local:ro
       - ./crowdsec/scenarios/lab-http-flood.yaml:/etc/crowdsec/scenarios/lab-http-flood.yaml:ro
       - ./crowdsec/scenarios/lab-http-auth-bf.yaml:/etc/crowdsec/scenarios/lab-http-auth-bf.yaml:ro
+      - ./crowdsec/scenarios/lab-multi-stage.yaml:/etc/crowdsec/scenarios/lab-multi-stage.yaml:ro
       - ./crowdsec/parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
       - ./crowdsec/blocklists:/blocklists:ro
       - web1-logs:/var/log/web1:ro

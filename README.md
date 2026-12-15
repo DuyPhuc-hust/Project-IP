@@ -84,6 +84,7 @@ Chạy `./scripts/lab.sh help` để xem tất cả các lệnh. Giữa các k�
 | 12 | **Brute force đăng nhập web** (HTTP Basic Auth `/admin/`) | `attack webbf web1` | nginx `limit_req` (2 req/s) làm chậm, khoảng 10 lần sai thì `lab/http-auth-bf` + `http-generic-bf` chặn IP; không tìm ra mật khẩu |
 | 13 | **Khóa tài khoản + giới hạn địa chỉ quản trị** (web2) | `harden` | 5 lần sai rải qua 3 IP thì `pam_faillock` khóa tài khoản, mật khẩu đúng cũng bị từ chối; attacker có đúng mật khẩu admin vẫn không SSH được |
 | 16 | **Quét cổng TCP SYN** (nmap -sS, không để lại log ứng dụng) | `attack portscan web1` | nftables log gói SYN bị drop → `iptables-scan-multi_ports` chặn IP sau khoảng 3–4s |
+| 17 | **Tấn công đa giai đoạn "chậm & lén"** (correlation, scenario tự viết) | `attack multi web1` | Mỗi giai đoạn (recon + brute force + web) đều **dưới ngưỡng** nên không scenario đơn lẻ nào bắn; `lab/multi-stage-attacker` tương quan theo IP, thấy đủ 3 loại giai đoạn → cấm **4 giờ** |
 | 14 | **Đo chặn nhầm** | `fp` | Ghi `docs/false-positive-results.md` (duyệt web, tải trang, gõ sai SSH, quét ngưỡng tốc độ) |
 | 15 | **Đo lặp brute force** | `bench 10` | Ghi `docs/bruteforce-stats.md` (trung bình ± độ lệch chuẩn, CrowdSec và Fail2ban) |
 | 8 | Blocklist cộng đồng (CAPI) | `docker compose exec crowdsec cscli capi status` / `cscli decisions list -a --origin CAPI` | Nhận danh sách IP độc hại từ cộng đồng |
@@ -97,12 +98,13 @@ Thu thập bằng chứng cho bảng TCVN: `./scripts/lab.sh evidence` (ghi vào
 ```
 docker-compose.yml               Toàn bộ lab
 crowdsec/acquis.yaml             Nguồn log
-crowdsec/profiles.yaml           Alert -> decision (2m rate-limit, 15m+ tăng dần)
+crowdsec/profiles.yaml           Alert -> decision (2m rate-limit, 4h đa giai đoạn, 15m+ tăng dần)
 crowdsec/config.yaml.local       Lưu alert/decision 90 ngày
 crowdsec/acquis.d/appsec.yaml    Bật AppSec (WAF) trên cổng 7422
 crowdsec/notifications/file.yaml Xuất alert ra JSON cho SIEM
 crowdsec/scenarios/lab-http-flood.yaml   Scenario rate-limit tự viết (leaky bucket)
 crowdsec/scenarios/lab-http-auth-bf.yaml Scenario brute force đăng nhập web tự viết
+crowdsec/scenarios/lab-multi-stage.yaml  Scenario correlation đa giai đoạn tự viết (đếm distinct giai đoạn/IP)
 crowdsec/parsers/s02-enrich/lab-whitelist.yaml  Whitelist admin/hạ tầng
 crowdsec/blocklists/shared-blocklist.txt        Blocklist chia sẻ
 victim/                          Image web1/web2 (sshd, nginx, rsyslog, bouncer)

@@ -13,7 +13,19 @@ notifications:
   - file_default
 on_success: break
 ---
-# 2) Mặc định cho IP: chặn 15 phút, tái phạm thì tăng dần (15m, 30m, 45m, ...)
+# 2) Kẻ tấn công ĐA GIAI ĐOẠN (correlation): tin cậy cao nhất -> chặn dài 4 giờ.
+#    Đặt TRƯỚC profile mặc định để escalation này được ưu tiên áp dụng.
+name: multi_stage_remediation
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip" && Alert.GetScenario() == "lab/multi-stage-attacker"
+decisions:
+  - type: ban
+    duration: 4h
+notifications:
+  - file_default
+on_success: break
+---
+# 3) Mặc định cho IP: chặn 15 phút, tái phạm thì tăng dần (15m, 30m, 45m, ...)
 name: default_ip_remediation
 filters:
   - Alert.Remediation == true && Alert.GetScope() == "Ip"

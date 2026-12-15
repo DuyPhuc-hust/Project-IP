@@ -63,6 +63,7 @@ Ví dụ: attacker (10.88.0.66) brute force SSH vào web1.
 **Bước 5: Profile, tức biến alert thành decision** (`crowdsec/profiles.yaml`). Profile được đọc từ trên xuống, gặp profile đầu tiên khớp thì dừng:
 
 - Alert từ `lab/http-flood` → cấm 2 phút (chặn ngắn hạn cho flood).
+- Alert từ `lab/multi-stage-attacker` (tấn công đa giai đoạn) → cấm 4 giờ (tin cậy cao nhất; đặt trước profile mặc định).
 - Mọi alert khác theo IP → cấm `(số lần đã bị cấm + 1) × 15` phút. Tức là lần đầu 15 phút, tái phạm 30 phút, rồi 45 phút. Đó là dòng `duration_expr`.
 - Profile cũng gửi alert ra file JSON (`notifications`) để đưa vào SIEM như Wazuh.
 
@@ -107,6 +108,15 @@ Scenario tự viết thứ hai là `crowdsec/scenarios/lab-http-auth-bf.yaml`, d
 - Xô chứa 5, rò 1 lần mỗi 10 giây, nên lần sai thứ 6 dồn dập thì bị chặn.
 - Phải tự viết vì scenario có sẵn trên Hub chỉ xét POST, còn trang `/admin/` của lab dùng GET kèm Basic Auth.
 
+Scenario tự viết thứ ba là `crowdsec/scenarios/lab-multi-stage.yaml` — đây là cái "xịn" nhất, dùng kỹ thuật **tương quan (correlation)**. Ý tưởng: kẻ tấn công khôn ngoan sẽ đi **chậm & lén** để từng hành vi đều dưới ngưỡng (dò dưới 15 cổng, sai SSH dưới 5 lần, dò web dưới 4 request) nên **không scenario đơn lẻ nào bắn**. Scenario này nhìn tổng thể:
+
+- Gom theo **IP nguồn**.
+- Dùng `distinct` đếm số **loại giai đoạn** khác nhau của cùng một IP: recon (log tường lửa) → brute force (SSH sai) → khai thác web (401/403/404).
+- Xô chứa 2, nên khi một IP chạm giai đoạn khác loại **thứ ba** thì tràn → sinh alert.
+- Alert này bị chặn **4 giờ** (profile `multi_stage_remediation`, đặt trước profile mặc định) vì độ tin cậy cao nhất.
+
+Nói ngắn: từng tầng thì "vô hình", nhưng một IP chạm cả chuỗi tấn công (recon → brute force → khai thác) chính là dấu hiệu rõ nhất. Chạy thử: `./scripts/lab.sh attack multi web1`.
+
 # 5. AppSec (WAF): chặn ngay request đầu tiên
 
 Leaky bucket cần nhiều sự kiện mới phát hiện được. Còn một request SQLi duy nhất cũng đủ gây hại. AppSec (`crowdsec/acquis.d/appsec.yaml`) xử lý trường hợp đó:
@@ -147,6 +157,7 @@ Trên mỗi web server có thêm các lớp bảo vệ ngoài CrowdSec:
 | 1b | Brute force SSH, bật chặn | `ssh-bf` → profile 15 phút → nftables | Bị chặn sau khoảng 6–8 lần sai, không vào được |
 | 2 | Dò quét HTTP | AppSec + scenario `http-sensitive-files`... | Request dò bị 403, IP bị cấm |
 | 16 | Quét cổng SYN | log nftables → `iptables-scan-multi_ports` | Bị chặn sau khoảng 3–4 giây |
+| 17 | Tấn công đa giai đoạn "chậm & lén" | correlation `lab/multi-stage-attacker` | Từng tầng dưới ngưỡng nên không scenario nào bắn; chỉ scenario tương quan chặn IP (4 giờ) |
 | 3 | Flood | `lab/http-flood` → cấm 2 phút | Giới hạn tốc độ bằng leaky bucket |
 | 3b | Mở nhiều kết nối đồng thời | nginx `limit_conn` | 20 kết nối thì không lỗi; 80 kết nối thì khoảng 500/600 request bị 503 |
 | 4 | Chia sẻ giữa các server | Chung một LAPI | Tấn công web1 thì bị chặn cả ở web2 |

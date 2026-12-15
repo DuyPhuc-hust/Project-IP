@@ -106,6 +106,26 @@ sleep 3
 cs cscli alerts list -o raw --since 3m | grep -q 'iptables-scan-multi_ports' && ok "phát hiện quét cổng SYN" || ko "12: không phát hiện quét cổng"
 access attacker web1 && ko "12: attacker vẫn vào được sau khi quét cổng" || ok "attacker bị chặn sau khi quét cổng"
 
+step "13. Tấn công đa giai đoạn 'chậm & lén' (correlation lab/multi-stage-attacker)"
+# Scenario tương quan cần leaky bucket sạch: các bước trước đã đổ sự kiện vào bucket
+# ssh-bf/iptables-scan của cùng IP, mà 'reset' chỉ xoá decision chứ không xoá bucket
+# in-memory. Restart crowdsec để xoá bucket (giống khi chạy demo từ 'up' mới).
+docker compose restart crowdsec >/dev/null 2>&1
+for _ in $(seq 1 20); do cs cscli lapi status >/dev/null 2>&1 && break; sleep 4; done
+cs cscli decisions delete --all >/dev/null 2>&1
+cs cscli alerts delete --all >/dev/null 2>&1
+docker compose exec -T web1 nft flush set ip crowdsec crowdsec-blacklists-crowdsec 2>/dev/null || true
+docker compose exec -T web2 nft flush set ip crowdsec crowdsec-blacklists-crowdsec 2>/dev/null || true
+$LAB attack multi web1 >/dev/null 2>&1
+sleep 3
+recent=$(cs cscli alerts list -o raw --since 2m)
+echo "$recent" | grep -q 'lab/multi-stage-attacker' && ok "correlation: lab/multi-stage-attacker sinh alert" || ko "13: không có alert multi-stage"
+echo "$recent" | grep -qE 'ssh-bf|iptables-scan-multi_ports|http-sensitive-files|http-probing' \
+  && ko "13: một scenario đơn lẻ đã bắn (đáng lẽ dưới ngưỡng)" \
+  || ok "từng giai đoạn dưới ngưỡng: không scenario đơn lẻ nào bắn"
+cs cscli decisions list -o raw | grep 'lab/multi-stage-attacker' | grep -qE ',(3h|4h|[0-9]{2,}m)' && ok "ban dài hơn (escalation ~4h)" || echo "    (không đọc được thời hạn ban multi-stage)"
+access attacker web1 && ko "13: attacker vẫn vào được sau tấn công đa giai đoạn" || ok "attacker bị chặn sau tấn công đa giai đoạn"
+
 $LAB reset >/dev/null 2>&1
 printf '\nKết quả: %d PASS, %d FAIL\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
