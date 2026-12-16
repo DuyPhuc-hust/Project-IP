@@ -67,10 +67,10 @@ case "${1:-help}" in
             echo "Đăng nhập sai (Failed password): $(grep -c "Failed password" /tmp/seg)"
             echo "Đăng nhập thành công (Accepted)  : $(grep -c "Accepted" /tmp/seg)"'
         fi ;;
-      scan)  dc exec -T "$ATK" /opt/attack/recon-scan.sh "$target" ;;
-      flood) dc exec -T "$ATK" /opt/attack/http-flood.sh "$target" "${4:-30}" ;;
+      scan)  dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/recon-scan.sh "$target" ;;
+      flood) dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/http-flood.sh "$target" "${4:-30}" ;;
       web)   dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/web-attacks.sh "$target" ;;
-      webbf) dc exec -T "$ATK" /opt/attack/http-bruteforce.sh "$target" webadmin "${4:-25}" ;;
+      webbf) dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/http-bruteforce.sh "$target" webadmin "${4:-25}" ;;
       portscan) dc exec -T -e LIMIT="${LIMIT:-60}" -e EN="${EN:-}" "$ATK" /opt/attack/port-scan.sh "$target" ;;
       multi)
         dc exec -T -e EN="${EN:-}" "$ATK" /opt/attack/multi-stage.sh "$target"
@@ -111,7 +111,8 @@ case "${1:-help}" in
     reload_crowdsec
     cscli simulation status ;;
   blocklist)
-    title "Nhập blocklist chia sẻ (crowdsec/blocklists/shared-blocklist.txt)"
+    if [ "${EN:-0}" = 1 ]; then title "Import a shared blocklist (crowdsec/blocklists/shared-blocklist.txt)"
+    else title "Nhập blocklist chia sẻ (crowdsec/blocklists/shared-blocklist.txt)"; fi
     cscli decisions import -i /blocklists/shared-blocklist.txt --format values \
       --duration 24h --reason "shared-blocklist" --type ban
     sleep 6
@@ -119,13 +120,16 @@ case "${1:-help}" in
   f2b)
     dc exec -T web3 fail2ban-client status sshd ;;
   notify)
-    title "Alert xuất ra file JSON (để SIEM/Wazuh đọc): /var/log/crowdsec-alerts/alerts.json"
+    if [ "${EN:-0}" = 1 ]; then title "Alerts exported as JSON (for a SIEM/Wazuh to read): /var/log/crowdsec-alerts/alerts.json"
+    else title "Alert xuất ra file JSON (để SIEM/Wazuh đọc): /var/log/crowdsec-alerts/alerts.json"; fi
     dc exec -T crowdsec sh -c 'tail -n "${0}" /var/log/crowdsec-alerts/alerts.json' "${2:-10}" \
       | sed -E 's/.*"time": "([^"]*)".*"scenario":"([^"]*)".*/\1  \2/' ;;
   connlimit)
-    title "Giới hạn kết nối đồng thời (nginx limit_conn 30/IP) - chạy từ máy admin để CrowdSec không chặn"
+    if [ "${EN:-0}" = 1 ]; then title "Concurrent-connection limit (nginx limit_conn 30/IP) - run from admin so CrowdSec does not block it"
+    else title "Giới hạn kết nối đồng thời (nginx limit_conn 30/IP) - chạy từ máy admin để CrowdSec không chặn"; fi
     for c in 20 80; do
-      echo "--- ${c} kết nối đồng thời, 600 request:"
+      if [ "${EN:-0}" = 1 ]; then echo "--- ${c} concurrent connections, 600 requests:"
+      else echo "--- ${c} kết nối đồng thời, 600 request:"; fi
       dc exec -T admin ab -n 600 -c "$c" "http://${2:-web1}/" 2>/dev/null | grep -E 'Complete requests|Non-2xx' || echo "Non-2xx responses: 0"
     done ;;
   harden)
