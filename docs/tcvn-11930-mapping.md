@@ -1,6 +1,6 @@
 # Bảng đối chiếu TCVN 11930:2017 → cấu hình → bằng chứng
 
-> **Cập nhật (2026):** TCVN 11930:2017 đã hết hiệu lực, được thay thế bởi **TCVN 14423:2026** *"An ninh mạng"* (Quyết định 3243/QĐ-BKHCN, 24/7/2026), trong đó cấp độ 2 = mục 4, cấp độ 3 = mục 5. Báo cáo (mục 6) và slide đã đối chiếu **sơ bộ** sang điều khoản 14423:2026 (cần kiểm lại với bản chính thức trên VSQI). Bảng dưới đây **giữ nguyên** trích dẫn nguyên văn và số điều khoản của TCVN 11930:2017 để làm tư liệu gốc.
+> **Cập nhật (2026):** TCVN 11930:2017 đã hết hiệu lực, được thay thế bởi **TCVN 14423:2026** *"An ninh mạng"* (Quyết định 3243/QĐ-BKHCN, 24/7/2026), trong đó cấp độ 2 = mục 4, cấp độ 3 = mục 5. Báo cáo (mục 6) và slide đã đối chiếu sang điều khoản 14423:2026 **theo bản chính thức** (cấp độ 3 = mục 5): ví dụ giới hạn kết nối đồng thời 5.12.2.4(e), truy cập từ xa 5.12.2.5, khóa sau đăng nhập sai 5.5.2.2(a), nhật ký ≥3 tháng 5.8.2.1, tường lửa/IPS 5.13.2.2 và 5.12.2.2(a), kiểm tra dữ liệu đầu vào 5.17.2.3, giám sát sự cố 5.13.2.1. Bảng dưới đây **giữ nguyên** trích dẫn nguyên văn và số điều khoản của TCVN 11930:2017 để làm tư liệu gốc.
 
 Nguồn: TCVN 11930:2017 *Công nghệ thông tin – Các kỹ thuật an toàn – Yêu cầu cơ bản về an toàn hệ thống thông tin theo cấp độ* (xuất bản lần 1). **Mục 6 là cấp độ 2, mục 7 là cấp độ 3.** Cột "Yêu cầu" trích gần nguyên văn từ tiêu chuẩn. Khi đưa vào báo cáo, nhóm nên mở bản gốc để kiểm tra lại câu chữ.
 
