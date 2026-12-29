@@ -90,7 +90,7 @@ echo "$out" | grep -q 'KẾT QUẢ: mật khẩu' && ko "10: brute force web tì
 sleep 3
 cs cscli alerts list -o raw --since 2m | grep -q 'lab/http-auth-bf' && ok "lab/http-auth-bf sinh alert" || ko "10: không có alert lab/http-auth-bf"
 
-step "11. web2: pam_faillock + AllowUsers (TCVN 7.2.2.1đ, 7.2.2.2d)"
+step "11. web2: pam_faillock + AllowUsers (TCVN 5.5.2.2(a), 5.12.2.5)"
 $LAB reset >/dev/null 2>&1
 echo "    (chờ 65s hết blackhole)"; sleep 65
 out=$($LAB harden 2>&1)

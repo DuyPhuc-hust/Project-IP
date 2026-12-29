@@ -135,17 +135,17 @@ case "${1:-help}" in
   harden)
     login() { dc exec -T -e EN="${EN:-}" "$1" /opt/attack/ssh-login.sh web2 "$2" "$3"; }
     if [ "${EN:-0}" = 1 ]; then
-      title "TCVN 7.2.2.1(đ): pam_faillock locks the account after 5 failures, even if the attacker rotates IPs"
+      title "TCVN 5.5.2.2(a): pam_faillock locks the account after 5 failures, even if the attacker rotates IPs"
       echo "The attacker goes 'low-and-slow' across 3 IPs: at most 2 tries per IP, 40s apart"
       echo "-> no single IP crosses the ssh-bf (bucket 5, leak 10s) or ssh-slow-bf (bucket 10, leak 60s) threshold"
     else
-      title "TCVN 7.2.2.1(đ): pam_faillock khóa tài khoản sau 5 lần sai, kể cả khi kẻ tấn công đổi IP"
+      title "TCVN 5.5.2.2(a): pam_faillock khóa tài khoản sau 5 lần sai, kể cả khi kẻ tấn công đổi IP"
       echo "Kẻ tấn công 'đi chậm' và luân phiên 3 IP: mỗi IP tối đa 2 lần thử, cách nhau 40s"
       echo "-> không IP nào vượt ngưỡng ssh-bf (xô 5, rò 10s) hay ssh-slow-bf (xô 10, rò 60s)"
     fi
-    login attacker  student sai-1; login attacker2 student sai-2; login user student sai-3
+    login attacker  student wrong-1; login attacker2 student wrong-2; login user student wrong-3
     if [ "${EN:-0}" = 1 ]; then echo "  ... waiting 40s"; else echo "  ... chờ 40s"; fi; sleep 40
-    login attacker  student sai-4; login attacker2 student sai-5
+    login attacker  student wrong-4; login attacker2 student wrong-5
     if [ "${EN:-0}" = 1 ]; then echo "Now try the CORRECT password, from an IP not yet blocked by CrowdSec:"
     else echo "Giờ thử mật khẩu ĐÚNG, từ IP chưa bị CrowdSec chặn:"; fi
     login user student 'N3xtGen-Lab#2026'
@@ -164,8 +164,8 @@ case "${1:-help}" in
     fi
     dc exec -T web2 faillock --user student --reset
     login admin student 'N3xtGen-Lab#2026'
-    if [ "${EN:-0}" = 1 ]; then title "TCVN 7.2.2.2(d): the admin account may SSH only from the admin host (AllowUsers admin@10.88.0.5)"
-    else title "TCVN 7.2.2.2(d): tài khoản quản trị chỉ được SSH từ máy quản trị (AllowUsers admin@10.88.0.5)"; fi
+    if [ "${EN:-0}" = 1 ]; then title "TCVN 5.12.2.5: the admin account may SSH only from the admin host (AllowUsers admin@10.88.0.5)"
+    else title "TCVN 5.12.2.5: tài khoản quản trị chỉ được SSH từ máy quản trị (AllowUsers admin@10.88.0.5)"; fi
     cscli decisions delete --ip "$ATTACKER_IP" >/dev/null 2>&1 || true; sleep 4   # gỡ ban để thấy rõ tác dụng của AllowUsers
     login attacker admin 'qwerty@123'
     login admin    admin 'qwerty@123' ;;
