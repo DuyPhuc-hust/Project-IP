@@ -198,13 +198,13 @@ Cả hai đều đọc log và có ngưỡng khoảng 5 lần, nên kết quả 
 
 **Chặn nhầm:** duyệt web bình thường không bị chặn. Gõ sai SSH 2 lần bằng 2 kết nối riêng thì **bị chặn**, vì mỗi lần sai sinh 3 dòng log trong khi xô `ssh-bf` chỉ chứa 5. Báo cáo ghi thẳng điều này kèm cách giảm: whitelist dải IP văn phòng hoặc VPN, dùng khóa SSH thay mật khẩu, chạy simulation trước khi bật chặn.
 
-# 9. Đối chiếu TCVN 11930:2017
+# 9. Đối chiếu TCVN 14423:2026
 
-Đề tài thuộc nhóm B nên phải lập bảng **điều khoản → cấu hình → bằng chứng** (`docs/tcvn-11930-mapping.md`). Các ví dụ dễ nhớ:
+Đề tài thuộc nhóm B nên phải lập bảng **điều khoản → cấu hình → bằng chứng** (`docs/tcvn-14423-mapping.md`). Đối chiếu theo cấp độ 3 (mục 5). Các ví dụ dễ nhớ:
 
-- **7.2.2.1đ**, khóa tài khoản khi đăng nhập sai nhiều lần → `faillock.conf`.
-- **7.2.2.2d**, giới hạn địa chỉ được phép quản trị → `AllowUsers admin@10.88.0.5`.
-- **6.2.2.4b**, tường lửa chỉ mở dịch vụ cần thiết → `labfw.nft`.
+- **5.5.2.2(a)**, khóa tài khoản khi đăng nhập sai nhiều lần → `faillock.conf`.
+- **5.12.2.5**, giới hạn địa chỉ được phép quản trị → `AllowUsers admin@10.88.0.5`.
+- **5.12.2.4(d), 5.13.2.2**, tường lửa chỉ mở dịch vụ cần thiết → `labfw.nft`.
 - Phát hiện và ngăn chặn tấn công → CrowdSec cùng bouncer.
 - Lưu nhật ký → `config.yaml.local` giữ alert và decision 90 ngày.
 

@@ -9,7 +9,7 @@
 | 3. So sánh | 1.5–2 | Với Fail2ban (có **số liệu thực đo**), iptables rate-limit, giải pháp thương mại | `docs/comparison-results.md`, `docs/architecture-notes.md` §5 |
 | 4. Thiết kế và triển khai lab | 3–4 | Sơ đồ mạng; vai trò từng container; giải thích từng file cấu hình (acquis, profiles, scenario tự viết, whitelist, bouncer); lý do tắt `crowdsecurity/whitelists`; triển khai lặp lại (`lab.sh up`, `selftest.sh`); lỗi gặp phải (log chưa tồn tại → `log-init`) | `README.md`, `docker-compose.yml`, `crowdsec/` |
 | 5. Kịch bản demo và kết quả | 4–5 | Các kịch bản (brute force, dò quét, rate limit, chia sẻ, AppSec, Fail2ban): mục tiêu, các bước, ảnh chụp, kết quả đo (bảng số liệu); Grafana | `docs/architecture-notes.md` §6, ảnh chụp terminal/Grafana, `evidence/` |
-| 6. Đối chiếu TCVN 11930:2017 | 2–3 | Bảng điều khoản → cấu hình → bằng chứng (tra số điều trong bản gốc) | `docs/tcvn-11930-mapping.md`, `evidence/` |
+| 6. Đối chiếu TCVN 14423:2026 | 2–3 | Bảng điều khoản → cấu hình → bằng chứng (cấp độ 3 = mục 5) | `docs/tcvn-14423-mapping.md`, `evidence/` |
 | 7. Hạn chế và hướng phát triển | 1–1.5 | Những gì đã quan sát được; hướng phát triển: tích hợp Wazuh thật, SSO, LAPI HA, TLS, phát hiện SYN scan | `docs/limitations.md` |
 | 8. Kết luận + tài liệu tham khảo | 0.5–1 | | |
 

@@ -59,7 +59,7 @@ sleep 15; $LAB reset >/dev/null 2>&1
 wait_bh 65
 run $LAB attack flood web1 12
 run $LAB decisions
-printf "${Y}  Giới hạn kết nối đồng thời mỗi IP (nginx limit_conn - TCVN 7.2.1.2đ)${N}\n"
+printf "${Y}  Giới hạn kết nối đồng thời mỗi IP (nginx limit_conn - TCVN 5.12.2.4(e))${N}\n"
 run $LAB connlimit
 pause 6
 
@@ -112,7 +112,7 @@ run $LAB notify 8
 docker compose exec -T crowdsec cscli capi status 2>&1 | grep -v -i 'username\|credentials'
 pause 6
 
-scene "Hạn chế và đối chiếu TCVN 11930:2017" "Xem docs/limitations.md và docs/tcvn-11930-mapping.md"
-run sed -n '/## 5. Tổng kết/,$p' docs/tcvn-11930-mapping.md
+scene "Hạn chế và đối chiếu TCVN 14423:2026" "Xem docs/limitations.md và docs/tcvn-14423-mapping.md"
+run sed -n '/## 6. Tổng kết/,$p' docs/tcvn-14423-mapping.md
 $LAB reset >/dev/null 2>&1
 printf "${G}Hết demo.${N}\n"

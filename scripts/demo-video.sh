@@ -81,7 +81,7 @@ run $LAB check attacker
 run sed -n '/^| Tiêu chí/,/^$/p' docs/comparison-results.md
 pause
 
-scene "10. TCVN 11930 trên web2: khóa tài khoản + giới hạn địa chỉ quản trị" "pam_faillock đếm theo TÀI KHOẢN, bù cho CrowdSec đếm theo IP"
+scene "10. TCVN 14423 trên web2: khóa tài khoản + giới hạn địa chỉ quản trị" "pam_faillock đếm theo TÀI KHOẢN, bù cho CrowdSec đếm theo IP"
 quiet $LAB reset
 run $LAB harden
 pause

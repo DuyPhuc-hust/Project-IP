@@ -86,7 +86,7 @@ say "  Share the block to other servers  : CrowdSec YES (web2)     Fail2ban NO"
 say "  8 web payloads blocked            : CrowdSec 8/8 (AppSec)   Fail2ban 0/8"
 pause
 
-scene "10. TCVN 11930 on web2: account lockout + restricted admin address" "pam_faillock counts per ACCOUNT, complementing CrowdSec's per-IP counting"
+scene "10. TCVN 14423 on web2: account lockout + restricted admin address" "pam_faillock counts per ACCOUNT, complementing CrowdSec's per-IP counting"
 quiet $LAB reset
 run $LAB harden
 pause

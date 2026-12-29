@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Thu thập bằng chứng (log, cấu hình, trạng thái) phục vụ bảng đối chiếu TCVN 11930:2017.
+# Thu thập bằng chứng (log, cấu hình, trạng thái) phục vụ bảng đối chiếu TCVN 14423:2026.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 OUT="evidence/$(date +%Y%m%d-%H%M%S)"

@@ -35,9 +35,9 @@ else
   rm -f /etc/nginx/conf.d/crowdsec_nginx.conf
 fi
 
-# HARDEN=1 (web2): bổ sung kiểm soát theo TCVN 11930:2017 mà CrowdSec không làm được
-#  - 7.2.2.1(đ): pam_faillock khóa TÀI KHOẢN sau 5 lần sai (không phụ thuộc IP)
-#  - 7.2.2.2(d): tài khoản quản trị "admin" chỉ được SSH từ máy quản trị
+# HARDEN=1 (web2): bổ sung kiểm soát theo TCVN 14423:2026 mà CrowdSec không làm được
+#  - 5.5.2.2(a): pam_faillock khóa TÀI KHOẢN sau 5 lần sai (không phụ thuộc IP)
+#  - 5.12.2.5: tài khoản quản trị "admin" chỉ được SSH từ máy quản trị
 if [ "${HARDEN:-0}" = 1 ]; then
   cp /etc/pam.d/common-auth.faillock /etc/pam.d/common-auth
   grep -q pam_faillock /etc/pam.d/common-account || echo 'account required pam_faillock.so' >> /etc/pam.d/common-account

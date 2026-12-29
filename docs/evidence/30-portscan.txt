@@ -1,5 +1,5 @@
 $ sh -c docker compose exec -T web1 cat /etc/labfw.nft; echo; docker compose exec -T web1 tail -n 5 /var/log/lab/fw.log; echo; docker compose exec -T crowdsec cscli alerts list -s crowdsecurity/iptables-scan-multi_ports -l 5
-# Tường lửa máy chủ (TCVN 6.2.2.4b): chỉ mở dịch vụ cần thiết, gói SYN tới cổng khác bị DROP và ghi log.
+# Tường lửa máy chủ (TCVN 14423:2026 mục 5.12.2.4(d), 5.13.2.2): chỉ mở dịch vụ cần thiết, gói SYN tới cổng khác bị DROP và ghi log.
 # Log này giúp CrowdSec phát hiện quét cổng (scenario crowdsecurity/iptables-scan-multi_ports).
 # Bảng crowdsec của bouncer có priority -10 nên IP đã bị ban bị chặn trước khi tới đây.
 table inet labfw {

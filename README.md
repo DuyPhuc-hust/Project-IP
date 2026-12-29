@@ -1,6 +1,6 @@
 # CrowdSec Lab: chống dò quét, brute force, giới hạn tốc độ, chia sẻ blocklist
 
-Project giữa kỳ môn **Thiết kế và quản trị mạng IP** (IT4815E), đề tài #15 (nhóm B, An toàn mạng, đối chiếu TCVN 11930:2017).
+Project giữa kỳ môn **Thiết kế và quản trị mạng IP** (IT4815E), đề tài #15 (nhóm B, An toàn mạng, đối chiếu TCVN 14423:2026).
 
 Lab dựng hoàn toàn bằng `docker compose`. Mạng tấn công là mạng Docker `internal` **cô lập, không ra Internet**.
 
@@ -35,7 +35,7 @@ Lab dựng hoàn toàn bằng `docker compose`. Mạng tấn công là mạng Do
 |---|---|
 | `crowdsec` | Agent (đọc log → parser → scenario) + Local API (lưu alert/decision) + **AppSec** (WAF, cổng 7422, 219 luật OWASP CRS + virtual patching). Kết nối Central API để nhận blocklist cộng đồng. Xuất alert ra file JSON cho SIEM. |
 | `web1`, `web2` | Máy chủ được bảo vệ: OpenSSH, Nginx, rsyslog; tường lửa nftables `labfw` chỉ mở cổng 22/80, gói SYN tới cổng khác bị drop và ghi log (ulogd2) để phát hiện quét cổng. Log ghi ra volume chia sẻ cho CrowdSec. Mỗi máy chạy **firewall bouncer (nftables, L3)** và **nginx bouncer (Lua, L7)**, nginx bouncer gửi từng request sang **AppSec (WAF)**. |
-| `web2` (thêm) | Bật `HARDEN=1`: **`pam_faillock`** khóa tài khoản sau 5 lần sai (TCVN 7.2.2.1đ) và **`AllowUsers admin@10.88.0.5`** chỉ cho quản trị SSH từ máy admin (7.2.2.2d). web1 không bật để giữ kịch bản 1a (không bảo vệ thì đoán ra mật khẩu). |
+| `web2` (thêm) | Bật `HARDEN=1`: **`pam_faillock`** khóa tài khoản sau 5 lần sai (TCVN 5.5.2.2(a)) và **`AllowUsers admin@10.88.0.5`** chỉ cho quản trị SSH từ máy admin (5.12.2.5). web1 không bật để giữ kịch bản 1a (không bảo vệ thì đoán ra mật khẩu). |
 | `web3` | Máy **đối chứng** cùng image nhưng chỉ dùng **Fail2ban** (jail sshd), không kết nối CrowdSec. Dùng để so sánh thực đo. |
 | `attacker` | Máy tấn công: brute force SSH (sshpass song song, hoặc hydra với `TOOL=hydra`), nmap, curl. |
 | `attacker2` | IP có sẵn trong blocklist chia sẻ, dùng để chứng minh chặn chủ động. |
@@ -141,7 +141,7 @@ docs/                            Ghi chú kỹ thuật, so sánh Fail2ban, bản
 | [docs/false-positive-results.md](docs/false-positive-results.md) | Kết quả đo chặn nhầm |
 | [docs/bruteforce-stats.md](docs/bruteforce-stats.md) | Thống kê brute force SSH qua nhiều lần đo |
 | [docs/limitations.md](docs/limitations.md) | Hạn chế |
-| [docs/tcvn-11930-mapping.md](docs/tcvn-11930-mapping.md) | Đối chiếu TCVN 11930:2017 |
+| [docs/tcvn-14423-mapping.md](docs/tcvn-14423-mapping.md) | Đối chiếu TCVN 14423:2026 |
 | [docs/integration.md](docs/integration.md) | Tích hợp Wazuh, Telegram, Grafana, Keycloak |
 | [docs/qa-prep.md](docs/qa-prep.md) | Ôn vấn đáp |
 | [docs/demo-video-script.md](docs/demo-video-script.md) | Kịch bản quay video |

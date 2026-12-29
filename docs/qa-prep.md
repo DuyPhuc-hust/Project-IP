@@ -74,8 +74,8 @@ Thương mại chặn ở biên, chống DDoS băng thông, có ML và threat in
 **22. Rate limit 10 req/s có hợp lý không?**
 Chỉ hợp lý cho lab. Thực tế phải đo baseline lưu lượng; trang nhiều tài nguyên, crawler, health check dễ bị chặn nhầm. Nên chạy simulation trước và dùng ban ngắn hoặc captcha.
 
-**23. Đáp ứng TCVN 11930:2017 thế nào? Có đáp ứng đầy đủ không?**
-Xem `docs/tcvn-11930-mapping.md` (đã trích theo bản gốc). Đáp ứng tốt: phòng chống xâm nhập và cập nhật signature (6.2.1.5 / 7.2.1.5), tường lửa máy chủ (6.2.2.4b), giới hạn kết nối đồng thời (7.2.1.2đ), **chống SQLi/XSS/LFI/command injection (7.2.3.6c)**. Phải trả lời thẳng các mục **không đáp ứng**: vô hiệu hóa tài khoản khi đăng nhập sai (7.2.2.1đ, vì CrowdSec chặn IP chứ không khóa tài khoản), CSRF, phân vùng mạng đầy đủ. Thời hạn lưu log: cấp độ 2 là 01 tháng, cấp độ 3 là 03 tháng và phải tập trung.
+**23. Đáp ứng TCVN 14423:2026 thế nào? Có đáp ứng đầy đủ không?**
+Xem `docs/tcvn-14423-mapping.md` (đối chiếu cấp độ 3 = mục 5, tra theo bản chính thức). Đáp ứng tốt: phòng chống xâm nhập và cập nhật signature (5.12.2.2(a), 5.13.2.2), tường lửa máy chủ (5.12.2.4(d), 5.13.2.2), giới hạn kết nối đồng thời (5.12.2.4(e)), **chống SQLi/XSS/LFI/command injection (5.17.2.3)**, giới hạn địa chỉ quản trị từ xa (5.12.2.5). Phải trả lời thẳng các mục **đáp ứng một phần/không đáp ứng**: lưu log tập trung 3 tháng (5.8.2.1, mới áp dụng cho dữ liệu CrowdSec), giám sát sự cố (5.13.2.1, công cụ có nhưng quy trình do tổ chức ban hành), CSRF, phân vùng mạng đầy đủ. Khóa tài khoản khi đăng nhập sai (5.5.2.2(a)): web1 chỉ chặn IP, web2 bổ sung `pam_faillock` khóa theo tài khoản.
 
 **24. Nếu LAPI chết thì sao?**
 Bouncer giữ decision đã có (nftables set có timeout) nhưng không nhận decision mới; agent không đẩy được alert. Giải pháp: LAPI HA với PostgreSQL, giám sát healthcheck.
@@ -86,7 +86,7 @@ Bật lại whitelist mặc định (hoặc chỉnh cho mạng nội bộ); bậ
 ## D. Phần bổ sung (faillock, brute force web, chặn nhầm)
 
 **26. CrowdSec đã chặn brute force rồi, sao còn cần `pam_faillock`?**
-CrowdSec đếm theo **IP**, faillock đếm theo **tài khoản**. Kẻ tấn công đi chậm và luân phiên 3 IP (mỗi IP tối đa 2 lần thử, cách nhau 40s) thì không IP nào vượt ngưỡng `ssh-bf` hay `ssh-slow-bf`, nhưng tài khoản vẫn bị khóa sau 5 lần sai. TCVN 7.2.2.1(đ) cũng yêu cầu vô hiệu hóa tài khoản. *Minh họa: `./scripts/lab.sh harden`.* Mặt trái: kẻ tấn công có thể cố tình khóa tài khoản người khác.
+CrowdSec đếm theo **IP**, faillock đếm theo **tài khoản**. Kẻ tấn công đi chậm và luân phiên 3 IP (mỗi IP tối đa 2 lần thử, cách nhau 40s) thì không IP nào vượt ngưỡng `ssh-bf` hay `ssh-slow-bf`, nhưng tài khoản vẫn bị khóa sau 5 lần sai. TCVN 5.5.2.2(a) cũng yêu cầu vô hiệu hóa tài khoản. *Minh họa: `./scripts/lab.sh harden`.* Mặt trái: kẻ tấn công có thể cố tình khóa tài khoản người khác.
 
 **27. Vì sao chỉ bật faillock và AllowUsers trên web2?**
 Để giữ web1 làm kịch bản đối chứng "chỉ có CrowdSec" (KB1a cần tìm ra được mật khẩu khi ở simulation mode). Khi triển khai thật thì bật trên mọi máy.
